@@ -184,6 +184,8 @@ html.locked body>header, html.locked body>main{display:none}
 .tgrid .cell.mk-nar{background:linear-gradient(rgba(179,51,42,.10),rgba(179,51,42,.10)),var(--cell)} .tgrid .cell.mk-hawa{background:linear-gradient(rgba(176,138,53,.16),rgba(176,138,53,.16)),var(--cell)}
 .tgrid .cell .mk-ord{font-size:10px;color:#3d6fb4;font-weight:800;line-height:1}
 .mkhead{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;color:var(--gold);font-weight:700;font-size:15px;margin-bottom:4px}
+.g3 div.coin{color:var(--accent)}
+.g3 div.vide{background:var(--cell-empty)}
 </style>
 </head>
 <body>
@@ -316,6 +318,21 @@ html.locked body>header, html.locked body>main{display:none}
     <button class="btn" id="mk-go">Calculer</button>
   </div>
   <div id="mk-out" hidden></div>
+</section>
+
+<!-- ============ الجواهر الأربع (3×3, 4 joyaux de 3 noms) ============ -->
+<section id="jw" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="jw-occ" class="on">Occidentale</button><button type="button" id="jw-ori">Orientale</button></div>
+    <div class="inputs">
+      <label>Nom 1<input type="text" dir="rtl" id="jw-n0" value="أستغفر الله"></label>
+      <label>Nom 2<input type="text" dir="rtl" id="jw-n1" value="ميكائيل"></label>
+      <label>Nom 3<input type="text" dir="rtl" id="jw-n2" value="منتقى"></label>
+    </div>
+    <div class="err" id="jw-err"></div>
+    <button class="btn" id="jw-go">Calculer</button>
+  </div>
+  <div id="jw-out" hidden></div>
 </section>
 
 <!-- ============ KHATIM 5×5 ============ -->
@@ -609,6 +626,7 @@ const KHAWATIM=[
   {id:"k3",t:"المجاذب",size:"3×3",ar:"ضمير · اسم",n:3,mark:[[1,1]],empty:[]},
   {id:"tj",t:"Tidjani",size:"5×5",n:5,mark:[[0,0],[0,4],[1,0],[1,4],[3,0],[3,4],[4,1],[4,3]],empty:[[2,2]]},
   {id:"mk",t:"سر الخمس تهمان",size:"5×5",n:5,mark:[[0,2],[1,2],[2,2],[3,2],[4,2]],empty:[]},
+  {id:"jw",t:"الجواهر الأربع",size:"3×3",n:3,mark:[[0,0],[0,2],[2,0],[2,2]],empty:[[1,1]]},
   {id:"k5",t:"Khatim 5×5",size:"5×5",n:5,mark:[[0,0],[1,1],[3,3],[4,4],[0,4],[4,0]],empty:[[2,2]]},
   {id:"cp",t:"Rakoun Hakim",size:"4×4",ar:"طالب · مطلوب",n:4,mark:[[0,0],[1,1],[2,2],[3,3]]},
   {id:"mr",t:"سر المربعات",size:"4×4",ar:"16 بيتاً",n:4,mark:[[1,2],[2,1]],empty:[[0,3]]},
@@ -848,6 +866,62 @@ document.querySelectorAll("#mk input, #mk textarea").forEach(e=>e.addEventListen
 document.getElementById("mk-occ").addEventListener("click",()=>{mksys="occ";document.getElementById("mk-occ").classList.add("on");document.getElementById("mk-ori").classList.remove("on");runMK();});
 document.getElementById("mk-ori").addEventListener("click",()=>{mksys="ori";document.getElementById("mk-ori").classList.add("on");document.getElementById("mk-occ").classList.remove("on");runMK();});
 runMK();
+
+/* ---------- الجواهر الأربع (cahier, septembre 2024) ----------
+   Pour chaque nom : روح = abjad (hamza ء/ئ/ؤ = 1), جسد = nb de lettres,
+   نفس = lettres des noms des lettres, دم = lettres des nombres (واحد, مئة, ثلاثمئة…) ;
+   la hamza seule (ء ئ ؤ) n'entre pas dans نفس ni دم.
+   Carré : coins = totaux (جسد, دم / روح, نفس), milieux = somme des deux coins opposés, centre vide. */
+const JW_NOMS={"ا":"الف","أ":"الف","إ":"الف","آ":"الف","ب":"با","ج":"جيم","د":"دال","ه":"ها","ة":"ها","و":"واو","ز":"زاي","ح":"حا","ط":"طا","ي":"يا","ى":"يا",
+  "ك":"كاف","ل":"لام","م":"ميم","ن":"نون","س":"سين","ع":"عين","ف":"فا","ص":"صاد","ق":"قاف","ر":"را","ش":"شين","ت":"تا","ث":"ثا","خ":"خا","ذ":"ذال","ض":"ضاد","ظ":"ظا","غ":"غين"};
+const JW_MOTS={1:"واحد",2:"اثنان",3:"ثلاثة",4:"أربعة",5:"خمسة",6:"ستة",7:"سبعة",8:"ثمانية",9:"تسعة",10:"عشرة",20:"عشرون",30:"ثلاثون",40:"أربعون",50:"خمسون",
+  60:"ستون",70:"سبعون",80:"ثمانون",90:"تسعون",100:"مئة",200:"مئتان",300:"ثلاثمئة",400:"أربعمئة",500:"خمسمئة",600:"ستمئة",700:"سبعمئة",800:"ثمانمئة",900:"تسعمئة",1000:"ألف"};
+const JW_HAMZA=new Set(["ء","ئ","ؤ"]);
+let jwsys="occ";
+function jwCalc(nom){
+  const T=jwsys==="occ"?ABJAD_OCC:ABJAD_ORI;
+  const L=[...nom].filter(c=>T[c]!==undefined||JW_HAMZA.has(c));
+  const rouh=L.reduce((a,c)=>a+(JW_HAMZA.has(c)?1:T[c]),0);
+  const P=L.filter(c=>!JW_HAMZA.has(c));
+  const noms=P.map(c=>JW_NOMS[c]), mots=P.map(c=>JW_MOTS[T[c]]||"");
+  return {rouh, jism:L.length, noms, nafs:noms.reduce((a,w)=>a+mkNb(w),0), mots, dam:mots.reduce((a,w)=>a+mkNb(w),0)};
+}
+function runJW(){
+  const out=document.getElementById("jw-out"), err=document.getElementById("jw-err"); err.textContent="";
+  const noms=[0,1,2].map(i=>document.getElementById("jw-n"+i).value.trim()).filter(Boolean);
+  if(!noms.length){ err.textContent="Entrez au moins un nom en arabe."; out.hidden=true; return; }
+  const R=noms.map(jwCalc);
+  if(R.some(r=>r.jism===0)){ err.textContent="Chaque nom doit être écrit en lettres arabes."; out.hidden=true; return; }
+  const tot=k=>R.reduce((a,r)=>a+r[k],0);
+  const S={rouh:tot("rouh"),jism:tot("jism"),nafs:tot("nafs"),dam:tot("dam")};
+  let h="";
+  R.forEach((r,i)=>{
+    h+=`<div class="card"><h3 class="ar" dir="rtl" style="text-transform:none;font-size:20px;letter-spacing:0">${esc(noms[i])}</h3><table class="mkt">
+      <tr><th class="ar">روح</th><td></td><td class="num">${r.rouh}</td></tr>
+      <tr><th class="ar">جسد</th><td></td><td class="num">${r.jism}</td></tr>
+      <tr><th class="ar">نفس</th><td dir="rtl" class="ar">${esc(r.noms.join(" "))}</td><td class="num">${r.nafs}</td></tr>
+      <tr><th class="ar">دم</th><td dir="rtl" class="ar">${esc(r.mots.join(" "))}</td><td class="num">${r.dam}</td></tr></table></div>`;
+  });
+  const sum=k=>`${R.map(r=>r[k]).join(" + ")} = ${S[k]}`;
+  h+=`<div class="card"><h3>Totaux</h3><table class="mkt">
+    <tr><th class="ar">الروح</th><td>${sum("rouh")}</td><td class="num">${S.rouh}</td></tr>
+    <tr><th class="ar">الجسد</th><td>${sum("jism")}</td><td class="num">${S.jism}</td></tr>
+    <tr><th class="ar">النفس</th><td>${sum("nafs")}</td><td class="num">${S.nafs}</td></tr>
+    <tr><th class="ar">الدم</th><td>${sum("dam")}</td><td class="num">${S.dam}</td></tr></table></div>`;
+  const g=[[S.jism, S.rouh+S.nafs, S.dam],[S.dam+S.nafs, null, S.jism+S.rouh],[S.rouh, S.jism+S.dam, S.nafs]];
+  const total=S.rouh+S.jism+S.nafs+S.dam;
+  h+=`<div class="card"><h3>Carré</h3><div class="g3">`;
+  g.forEach((row,i)=>row.forEach((v,j)=>{ const coin=(i!==1&&j!==1); h+=`<div class="${v===null?"vide":coin?"coin":""}">${v===null?"":v}</div>`; }));
+  h+=`</div>${renderVerdict(g,total,{sansDoublons:true,sansDiagonales:true})}`;
+  lastText.jw=`الجواهر الأربع — ${noms.join(" · ")}\n\n`+g.map(r=>r.map(x=>x===null?"·":x).join("  ")).join("\n");
+  h+=actions("jw")+`</div>`;
+  out.innerHTML=h; out.hidden=false;
+}
+document.getElementById("jw-go").addEventListener("click",runJW);
+document.querySelectorAll("#jw input").forEach(e=>e.addEventListener("input",runJW));
+document.getElementById("jw-occ").addEventListener("click",()=>{jwsys="occ";document.getElementById("jw-occ").classList.add("on");document.getElementById("jw-ori").classList.remove("on");runJW();});
+document.getElementById("jw-ori").addEventListener("click",()=>{jwsys="ori";document.getElementById("jw-ori").classList.add("on");document.getElementById("jw-occ").classList.remove("on");runJW();});
+runJW();
 ["c1","c2","c3"].forEach(run);
 showTab(location.hash.slice(1));
 
