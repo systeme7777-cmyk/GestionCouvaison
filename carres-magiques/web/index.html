@@ -186,6 +186,7 @@ html.locked body>header, html.locked body>main{display:none}
 .mkhead{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;color:var(--gold);font-weight:700;font-size:15px;margin-bottom:4px}
 .g3 div.coin{color:var(--accent)}
 .g3 div.vide{background:var(--cell-empty)}
+.tgrid .cell .cp-ord{display:block;font-size:min(3vw,12px);font-weight:800;color:var(--accent);margin-top:3px;line-height:1}
 </style>
 </head>
 <body>
@@ -361,6 +362,7 @@ html.locked body>header, html.locked body>main{display:none}
       <label>Nom du matloub (مطلوب)<input type="text" id="cp-matloub" dir="rtl" placeholder="اكتب الاسم هنا"></label>
       <label>— ou nombre du matloub<input type="number" inputmode="numeric" id="cp-matloubNum" placeholder="ex : 1007"></label>
     </div>
+    <label class="toggle"><input type="checkbox" id="cp-ordre" checked> Afficher l'ordre de remplissage (carré final)</label>
     <div class="err" id="cp-errMsg" style="display:none">Veuillez entrer un nom ou un nombre pour le talib et le matloub.</div>
     <button class="btn" id="cp-go">Calculer</button>
   </div>
@@ -922,6 +924,19 @@ document.querySelectorAll("#jw input").forEach(e=>e.addEventListener("input",run
 document.getElementById("jw-occ").addEventListener("click",()=>{jwsys="occ";document.getElementById("jw-occ").classList.add("on");document.getElementById("jw-ori").classList.remove("on");runJW();});
 document.getElementById("jw-ori").addEventListener("click",()=>{jwsys="ori";document.getElementById("jw-ori").classList.add("on");document.getElementById("jw-occ").classList.remove("on");runJW();});
 runJW();
+
+/* Rakoun Hakim : ordre de remplissage du carré final (14 11 8 1 / 4 5 10 15 / 9 16 3 6 / 7 2 13 12) */
+const CP_ORDRE=[14,11,8,1,4,5,10,15,9,16,3,6,7,2,13,12];
+function cpOrdre(){
+  const g=document.getElementById("cp-gridFinal"), on=document.getElementById("cp-ordre").checked;
+  [...g.children].forEach((c,i)=>{
+    let o=c.querySelector(".cp-ord");
+    if(on&&!o){ o=document.createElement("span"); o.className="cp-ord"; o.textContent=CP_ORDRE[i]; c.appendChild(o); }
+    if(!on&&o) o.remove();
+  });
+}
+new MutationObserver(cpOrdre).observe(document.getElementById("cp-gridFinal"),{childList:true});
+document.getElementById("cp-ordre").addEventListener("change",cpOrdre);
 ["c1","c2","c3"].forEach(run);
 showTab(location.hash.slice(1));
 
