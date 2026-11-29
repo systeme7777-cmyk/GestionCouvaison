@@ -209,6 +209,10 @@ html.locked body>header, html.locked body>main{display:none}
 .mkv small{display:block;text-align:right;color:var(--gold);font-size:13px}
 #mk-meth[hidden]{display:none}
 #mk .toggle{margin:4px 0 14px}
+.mkrh{text-align:right;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:17px;color:var(--muted);margin-bottom:4px}
+.mkr td{font-size:13.5px}
+.mkr td.mkrn{font-size:20px;font-weight:700;color:var(--brand2);text-align:right;white-space:nowrap}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mkr td.mkrn{color:var(--gold)} }
 </style>
 </head>
 <body>
@@ -364,15 +368,13 @@ html.locked body>header, html.locked body>main{display:none}
     </div>
     <div class="card">
       <h3>Noms · <span class="ar">الروحانيون والخدام</span></h3>
-      <label>الروحانيون (modifiable)<textarea id="mk-rouh" dir="rtl" rows="4">أهطمحلشيائل
-جزكصحنتشيائل
-دحلعحندشيائل
-بوينحمرشيائل</textarea></label>
-      <label style="margin-top:12px">الخدام (modifiable)<textarea id="mk-khod" dir="rtl" rows="4">أهطم أمطيش
+      <div class="mkrh"><b>الروحانيون</b></div>
+      <table class="mkt mkr" id="mk-rouhtab"></table>
+      <label style="margin-top:14px">الخدام (modifiable)<textarea id="mk-khod" dir="rtl" rows="4">أهطم أمطيش
 جزكص أفتطيش
 دحلع أفذطيش
 بوين أعرطيش</textarea></label>
-      <p class="txt" style="margin-top:10px;font-size:13px;color:var(--muted)">Lecture du manuscrit à vérifier : corrigez si besoin, vos corrections sont gardées sur le téléphone.</p>
+      <p class="txt" style="margin-top:10px;font-size:13px;color:var(--muted)">Noms des خدام : lecture du manuscrit, corrigez si besoin (gardé sur le téléphone).</p>
     </div>
   </div>
 </section>
@@ -1081,11 +1083,28 @@ document.getElementById("gz-go").addEventListener("click",runGZ);
 document.querySelectorAll("#gz input").forEach(e=>e.addEventListener(e.type==="checkbox"?"change":"input",runGZ));
 runGZ();
 
+
+/* Les 4 روحانيين : 4 premières lettres de l'élément + (constante − 42 − valeur des 4 lettres)
+   transposé en lettres (unités, dizaines, centaines, milliers ; abjad maghrébin) + ياءل (= 42). */
+const MK_ROUH=[["نار","اهطم",1135],["هواء","جزكص",1590],["ماء","دحلع",1912],["تراب","بوين",1358]];
+const MK_INV={1:"ا",2:"ب",3:"ج",4:"د",5:"ه",6:"و",7:"ز",8:"ح",9:"ط",10:"ي",20:"ك",30:"ل",40:"م",50:"ن",60:"ص",70:"ع",80:"ف",90:"ض",
+  100:"ق",200:"ر",300:"س",400:"ت",500:"ث",600:"خ",700:"ذ",800:"ظ",900:"غ",1000:"ش"};
+function mkTranspose(n){ const out=[]; let m=1;
+  while(n>0 && m<=1000){ const d=(m===1000)?n:(n%10); if(d){ if(m===1000){ if(d>1&&MK_INV[d]) out.push(MK_INV[d]); out.push("ش"); } else out.push(MK_INV[d*m]); }
+    n=(m===1000)?0:Math.floor(n/10); m*=10; }
+  return out.join(""); }
+(function(){
+  const fin="ياءل", vFin=[...fin].reduce((a,c)=>a+(c==="ء"?1:ABJAD_OCC[c]),0);
+  let h="";
+  MK_ROUH.forEach(([el,q,c])=>{ const v=[...q].reduce((a,ch)=>a+ABJAD_OCC[ch],0), r=c-vFin-v, t=mkTranspose(r);
+    h+=`<tr><th class="ar">${el}</th><td>${c} − ${vFin} − ${v} = <b>${r}</b> → <bdi class="ar">${[...t].join(" ")}</bdi></td><td class="ar mkrn" dir="rtl">${q}${t}${fin}</td></tr>`; });
+  document.getElementById("mk-rouhtab").innerHTML=h;
+})();
 /* سر الخمس تهمان : méthode de travail (affichable) et noms modifiables gardés sur le téléphone */
 (function(){
   const box=document.getElementById("mk-showmeth"), m=document.getElementById("mk-meth");
   const maj=()=>{ m.hidden=!box.checked; }; box.addEventListener("change",maj); maj();
-  ["mk-rouh","mk-khod"].forEach(id=>{ const t=document.getElementById(id);
+  ["mk-khod"].forEach(id=>{ const t=document.getElementById(id);
     try{ const v=localStorage.getItem(id); if(v!==null) t.value=v; }catch(_){}
     t.addEventListener("input",()=>{ try{ localStorage.setItem(id,t.value); }catch(_){} }); });
 })();
