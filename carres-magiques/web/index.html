@@ -187,6 +187,18 @@ html.locked body>header, html.locked body>main{display:none}
 .g3 div.coin{color:var(--accent)}
 .g3 div.vide{background:var(--cell-empty)}
 .tgrid .cell .cp-ord{display:block;font-size:min(3vw,12px);font-weight:800;color:var(--accent);margin-top:3px;line-height:1}
+.g3 div small{display:block;font-size:12px;color:var(--accent);font-weight:700;margin-top:2px}
+.g3 div{flex-direction:column}
+.g3.mini{gap:3px;margin:0}
+.g3.mini div{border-radius:8px;font-size:min(3.6vw,15px)}
+.gzrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.gzl{font-size:14.5px;line-height:1.8}
+.gzl.ar{font-size:16.5px}
+.gzl .nm{color:var(--accent);font-weight:700}
+.gzl.tot{font-weight:700}
+.gzl b{color:var(--gold);font-size:16px}
+.gzp th{font-size:13px;color:var(--ink);width:72px;text-align:left}
+.gzp td{font-size:16px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -334,6 +346,21 @@ html.locked body>header, html.locked body>main{display:none}
     <button class="btn" id="jw-go">Calculer</button>
   </div>
   <div id="jw-out" hidden></div>
+</section>
+
+<!-- ============ بسط مثلث الغزالي (Cheikh Chérif Ammar) ============ -->
+<section id="gz" hidden>
+  <div class="card">
+    <div class="inputs">
+      <label>Nombre total<input type="number" inputmode="numeric" id="gz-num" value="3000"></label>
+      <label>— ou les noms (abjad occidental)<input type="text" dir="rtl" id="gz-noms" placeholder="facultatif"></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="gz-etapes" checked> Afficher les étapes (les 4 cycles)</label>
+    <label class="toggle"><input type="checkbox" id="gz-prog" checked> Afficher le programme de récitation</label>
+    <div class="err" id="gz-err"></div>
+    <button class="btn" id="gz-go">Calculer</button>
+  </div>
+  <div id="gz-out" hidden></div>
 </section>
 
 <!-- ============ KHATIM 5×5 ============ -->
@@ -629,6 +656,7 @@ const KHAWATIM=[
   {id:"tj",t:"Tidjani",size:"5×5",n:5,mark:[[0,0],[0,4],[1,0],[1,4],[3,0],[3,4],[4,1],[4,3]],empty:[[2,2]]},
   {id:"mk",t:"سر الخمس تهمان",size:"5×5",n:5,mark:[[0,2],[1,2],[2,2],[3,2],[4,2]],empty:[]},
   {id:"jw",t:"الجواهر الأربع",size:"3×3",n:3,mark:[[0,0],[0,2],[2,0],[2,2]],empty:[[1,1]]},
+  {id:"gz",t:"بسط مثلث الغزالي",size:"3×3",n:3,mark:[[0,0],[0,2],[1,1],[2,0],[2,2]],empty:[]},
   {id:"k5",t:"Khatim 5×5",size:"5×5",n:5,mark:[[0,0],[1,1],[3,3],[4,4],[0,4],[4,0]],empty:[[2,2]]},
   {id:"cp",t:"Rakoun Hakim",size:"4×4",ar:"طالب · مطلوب",n:4,mark:[[0,0],[1,1],[2,2],[3,3]]},
   {id:"mr",t:"سر المربعات",size:"4×4",ar:"16 بيتاً",n:4,mark:[[1,2],[2,1]],empty:[[0,3]]},
@@ -938,6 +966,76 @@ function cpOrdre(){
 }
 new MutationObserver(cpOrdre).observe(document.getElementById("cp-gridFinal"),{childList:true});
 document.getElementById("cp-ordre").addEventListener("change",cpOrdre);
+
+/* ---------- بسط مثلث الغزالي (leçon du Cheikh Chérif Ammar) ----------
+   1) N ÷ 3 (sans reste) − 4 → case الكرسي (n°1), puis +1 jusqu'à العرش (n°9), disposition 4 9 2 / 3 5 7 / 8 1 6.
+   2) بسط d'un nombre : écrit en lettres (unités, dizaines, centaines, milliers), chaque lettre vaut
+      le chiffre de sa valeur abjad maghrébine sans les zéros (ل30→3, س300→3…), hamza = 1.
+   3) 4 cycles (كرسي+ناري, قلم+تراب, هواء+لوح, ماء+عرش, chacun + قطب) : somme des بسط → carré ;
+      بسط du قطب → carré ; بسط du قطب → dernier carré. 4) Somme des 4 derniers قطب → carré d'utilisation. */
+const GZ_POS=[[4,9,2],[3,5,7],[8,1,6]];
+const GZ_MAISON={1:"كرسي",2:"ناري",3:"قلم",4:"تراب",5:"قطب",6:"هواء",7:"لوح",8:"ماء",9:"عرش"};
+const GZ_U=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+const GZ_T=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+const GZ_H=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+const GZ_TEEN={11:"أحد عشر",12:"اثنا عشر"};
+function gzMots(n){
+  const th=Math.floor(n/1000), r=n%1000, h=Math.floor(r/100), d=r%100, t=Math.floor(d/10), u=d%10, w=[];
+  if(d>=11&&d<=19) w.push(GZ_TEEN[d]||(GZ_U[u]+" عشر"));
+  else { if(u) w.push(GZ_U[u]); if(t) w.push(GZ_T[t]); }
+  if(h) w.push(GZ_H[h]);
+  if(th===1) w.push("ألف"); else if(th===2) w.push("ألفان"); else if(th>=3&&th<=10) w.push(gzMots(th)+" آلاف"); else if(th>10) w.push(gzMots(th)+" ألف");
+  return w.join(" ");
+}
+const GZ_HAMZA=new Set(["ء","ئ","ؤ"]);
+const gzAbjad=c=>GZ_HAMZA.has(c)?1:ABJAD_OCC[c];
+const gzChiffre=v=>{ while(v>=10&&v%10===0) v/=10; return v; };
+const gzBast=n=>[...gzMots(n)].reduce((a,c)=>{const v=gzAbjad(c);return a+(v?gzChiffre(v):0);},0);
+const gzComplet=n=>[...gzMots(n)].reduce((a,c)=>a+(gzAbjad(c)||0),0);
+const gzCarre=s=>GZ_POS.map(r=>r.map(k=>s+k-1));
+function gzGrille(g,grand){
+  let h=`<div class="g3${grand?"":" mini"}">`;
+  g.forEach((r,i)=>r.forEach((v,j)=>{ const k=GZ_POS[i][j]; h+=`<div class="${k===5?"mid":""}">${v}${grand?`<small class="ar">${GZ_MAISON[k]}</small>`:""}</div>`; }));
+  return h+"</div>";
+}
+function runGZ(){
+  const out=document.getElementById("gz-out"), err=document.getElementById("gz-err"); err.textContent="";
+  const noms=document.getElementById("gz-noms").value.trim();
+  let N = noms ? [...noms].reduce((a,c)=>a+(gzAbjad(c)||0),0) : parseInt(document.getElementById("gz-num").value,10);
+  if(!Number.isInteger(N)||N<30){ err.textContent="Entrez un nombre (au moins 30) ou des noms."; out.hidden=true; return; }
+  if(N%3!==0){ err.textContent=`${N} n'est pas divisible par 3 (reste ${N%3}) : la méthode n'accepte pas de reste.`; out.hidden=true; return; }
+  const k0=N/3-4, G0=gzCarre(k0), val=k=>k0+k-1;
+  const bl=(nom,n)=>`<div class="gzl ar" dir="rtl"><span class="nm">${nom}</span> (${n}) : ${gzMots(n)} = <b>${gzBast(n)}</b></div>`;
+  let h=`<div class="card"><h3>Premier carré</h3><pre class="steps">${noms?esc(noms)+" = "+N+"\n":""}${N} ÷ 3 = ${N/3}\n${N/3} − 4 = ${k0}</pre>${gzGrille(G0,true)}${renderVerdict(G0,N,{sansDoublons:true})}</div>`;
+  const CYC=[["الكرسي",1,2],["القلم",3,4],["الهواء",6,7],["الماء",8,9]], derniers=[];
+  let etapes="";
+  CYC.forEach(([nom,a,b])=>{
+    const S1=gzBast(val(a))+gzBast(val(b))+gzBast(val(5));
+    const S2=gzBast(S1+4), S3=gzBast(S2+4); derniers.push(S3+4);
+    etapes+=`<div class="card"><h3>Cycle <span class="ar" style="font-size:16px">${nom}</span></h3>
+      ${bl(GZ_MAISON[a],val(a))}${bl(GZ_MAISON[b],val(b))}${bl("قطب",val(5))}
+      <div class="gzl tot">Somme = ${gzBast(val(a))} + ${gzBast(val(b))} + ${gzBast(val(5))} = <b>${S1}</b></div>
+      <div class="gzrow">${gzGrille(gzCarre(S1))}${gzGrille(gzCarre(S2))}${gzGrille(gzCarre(S3))}</div>
+      ${bl("قطب",S1+4)}${bl("قطب",S2+4)}
+      <div class="gzl tot">Dernier <bdi class="ar">قطب</bdi> = <b>${S3+4}</b></div></div>`;
+  });
+  if(document.getElementById("gz-etapes").checked) h+=etapes;
+  const F=derniers.reduce((a,b)=>a+b,0), GF=gzCarre(F), Q=F+4;
+  h+=`<div class="card"><h3>Carré d'utilisation · وفق الاستعمال</h3><pre class="steps">${derniers.join(" + ")} = ${F}</pre>${gzGrille(GF,true)}${renderVerdict(GF,3*Q,{sansDoublons:true})}`;
+  lastText.gz=`بسط مثلث الغزالي — ${N}\n\n`+GF.map(r=>r.join("  ")).join("\n");
+  h+=actions("gz")+`</div>`;
+  if(document.getElementById("gz-prog").checked){
+    const v=k=>F+k-1, it=(p,ks)=>`<tr><th>${p}</th><td dir="rtl" class="ar">${ks.map(k=>GZ_MAISON[k]+" "+v(k)).join(" · ")}</td></tr>`;
+    h+=`<div class="card"><h3>Programme de récitation</h3><table class="mkt gzp">
+      ${it("Subh",[1,2,5])}${it("Dhuhr",[3,4,5])}${it("Asr",[6,7,5])}${it("Maghrib",[8,9,5])}
+      <tr><th>Nuit</th><td dir="rtl" class="ar">قطب ${Q} : ${gzMots(Q)} = ${gzComplet(Q)}</td></tr></table>
+      <p class="txt" style="margin-top:10px">Après chaque séance : 7 fois <bdi class="ar">سر المنطوي</bdi>, puis 100 fois <bdi class="ar">صلاة على النبي</bdi>. Pendant 9 jours.</p></div>`;
+  }
+  out.innerHTML=h; out.hidden=false;
+}
+document.getElementById("gz-go").addEventListener("click",runGZ);
+document.querySelectorAll("#gz input").forEach(e=>e.addEventListener(e.type==="checkbox"?"change":"input",runGZ));
+runGZ();
 ["c1","c2","c3"].forEach(run);
 showTab(location.hash.slice(1));
 
