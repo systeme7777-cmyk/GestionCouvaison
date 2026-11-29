@@ -814,7 +814,8 @@ function mkJoyaux(nom){
   const T=mkTable(), L=mkLettres(nom);
   const jism=L.length, rouh=L.reduce((a,c)=>a+T[c],0);
   const noms=L.map(c=>MK_NOMS[c]||c), nafs=noms.reduce((a,w)=>a+mkNb(w),0);
-  const damMots=L.map(c=>MK_MOTS[T[c]]||""), dam=damMots.reduce((a,w)=>a+mkNb(w),0);
+  /* دم : 1 = واحد ; عقل : 1 = أحد */
+  const damMots=L.map(c=>T[c]===1?"واحد":(MK_MOTS[T[c]]||"")), dam=damMots.reduce((a,w)=>a+mkNb(w),0);
   let aql=0; const aqlMots=noms.map(w=>[...w].filter(c=>T[c]!==undefined).map(c=>{const m=MK_MOTS[T[c]]||"";aql+=mkNb(m);return m;}));
   return {L,jism,rouh,noms,nafs,damMots,dam,aqlMots,aql,total:jism+rouh+nafs+dam+aql};
 }
