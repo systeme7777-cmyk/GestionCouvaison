@@ -905,6 +905,7 @@ function runMK(){
   const col=(j,saufMilieu)=>g.map((r,i)=>(saufMilieu&&i===2)?0:r[j]).reduce((a,b)=>a+b,0);
   const nar=col(2,false), tourab=col(0,true)+col(3,true), hawa=g[2][0]+g[2][1]+g[2][3]+g[2][4], ma=col(1,true)+col(4,true);
   const E={tourab:tourab+MK_CONST.tourab, hawa:hawa+MK_CONST.hawa, ma:ma+MK_CONST.ma, ashya, nar:nar+MK_CONST.nar};
+  try{ mkNoms(E); }catch(_){ /* tables pas encore chargées au tout premier calcul */ }
   const finale=k=> k<=5?E.tourab+(k-3) : k<=10?E.hawa+(k-10) : k<=15?E.ma+(k-12) : k<=20?E.ashya+(k-19) : E.nar+(k-21);
   let h='';
   if(J){
@@ -1081,28 +1082,28 @@ document.querySelectorAll("#gz input").forEach(e=>e.addEventListener(e.type==="c
 runGZ();
 
 
-/* Les 4 روحانيين : 4 premières lettres de l'élément + (constante − 42 − valeur des 4 lettres)
-   transposé en lettres (unités, dizaines, centaines, milliers ; abjad maghrébin) + ياءل (= 42). */
-const MK_ROUH=[["نار","اهطم",1135],["هواء","جزكص",1590],["ماء","دحلع",1912],["تراب","بوين",1358]];
+/* Transposition d'un nombre en lettres (unités, dizaines, centaines, milliers ; abjad maghrébin) */
+const MK_ROUH=[["نار","اهطم"],["هواء","جزكص"],["ماء","دحلع"],["تراب","بوين"]];
 const MK_INV={1:"ا",2:"ب",3:"ج",4:"د",5:"ه",6:"و",7:"ز",8:"ح",9:"ط",10:"ي",20:"ك",30:"ل",40:"م",50:"ن",60:"ص",70:"ع",80:"ف",90:"ض",
   100:"ق",200:"ر",300:"س",400:"ت",500:"ث",600:"خ",700:"ذ",800:"ظ",900:"غ",1000:"ش"};
 function mkTranspose(n){ const out=[]; let m=1;
   while(n>0 && m<=1000){ const d=(m===1000)?n:(n%10); if(d){ if(m===1000){ if(d>1&&MK_INV[d]) out.push(MK_INV[d]); out.push("ش"); } else out.push(MK_INV[d*m]); }
     n=(m===1000)?0:Math.floor(n/10); m*=10; }
   return out.join(""); }
-(function(){
-  const fin="ياءل", vFin=[...fin].reduce((a,c)=>a+(c==="ء"?1:ABJAD_OCC[c]),0);
-  let h="";
-  MK_ROUH.forEach(([el,q,c])=>{ const v=[...q].reduce((a,ch)=>a+ABJAD_OCC[ch],0), r=c-vFin-v, t=mkTranspose(r);
-    h+=`<tr><th class="ar">${el}</th><td>${c} − ${vFin} − ${v} = <b>${r}</b> → <bdi class="ar">${[...t].join(" ")}</bdi></td><td class="ar mkrn" dir="rtl">${q}${t}${fin}</td></tr>`; });
-  document.getElementById("mk-rouhtab").innerHTML=h;
-  /* Les 4 خدام : même règle avec طيش (= 1019) ; écrits « 4 lettres » + espace + « lettres طيش » */
-  const fk="طيش", vK=[...fk].reduce((a,c)=>a+ABJAD_OCC[c],0), alif=w=>w.replace(/^ا/,"أ");
-  let k="";
-  MK_ROUH.forEach(([el,q,c])=>{ const v=[...q].reduce((a,ch)=>a+ABJAD_OCC[ch],0), r=c-vK-v, t=mkTranspose(r);
-    k+=`<tr><th class="ar">${el}</th><td>${c} − ${vK} − ${v} = <b>${r}</b> → <bdi class="ar">${[...t].join(" ")}</bdi></td><td class="ar mkrn" dir="rtl">${alif(q)} ${alif(t+fk)}</td></tr>`; });
-  document.getElementById("mk-khodtab").innerHTML=k;
-})();
+/* Les 4 روحانيين et les 4 خدام, calculés avec les vrais totaux des éléments (E) du calcul :
+   روحاني = 4 lettres + transposition(total − 42 − 4 lettres) + ياءل ;
+   خادم = 4 lettres + espace + transposition(total − 1019 − 4 lettres) + طيش. */
+function mkNoms(E){
+  const tot={"نار":E.nar,"هواء":E.hawa,"ماء":E.ma,"تراب":E.tourab};
+  const val=w=>[...w].reduce((a,c)=>a+(c==="ء"?1:ABJAD_OCC[c]),0), alif=w=>w.replace(/^ا/,"أ");
+  const ligne=(el,q,c,fin,sep)=>{ const v=val(q), f=val(fin), r=c-f-v;
+    if(r<=0) return `<tr><th class="ar">${el}</th><td>${c} − ${f} − ${v} = <b>${r}</b></td><td class="mkrn">—</td></tr>`;
+    const t=mkTranspose(r), nom=sep? `${alif(q)} ${alif(t+fin)}` : `${q}${t}${fin}`;
+    return `<tr><th class="ar">${el}</th><td>${c} − ${f} − ${v} = <b>${r}</b> → <bdi class="ar">${[...t].join(" ")}</bdi></td><td class="ar mkrn" dir="rtl">${nom}</td></tr>`; };
+  document.getElementById("mk-rouhtab").innerHTML=MK_ROUH.map(([el,q])=>ligne(el,q,tot[el],"ياءل",false)).join("");
+  document.getElementById("mk-khodtab").innerHTML=MK_ROUH.map(([el,q])=>ligne(el,q,tot[el],"طيش",true)).join("");
+}
+runMK();
 /* سر الخمس تهمان : méthode de travail (affichable) et noms modifiables gardés sur le téléphone */
 (function(){
   const box=document.getElementById("mk-showmeth"), m=document.getElementById("mk-meth");
