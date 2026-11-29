@@ -370,11 +370,8 @@ html.locked body>header, html.locked body>main{display:none}
       <h3>Noms · <span class="ar">الروحانيون والخدام</span></h3>
       <div class="mkrh"><b>الروحانيون</b></div>
       <table class="mkt mkr" id="mk-rouhtab"></table>
-      <label style="margin-top:14px">الخدام (modifiable)<textarea id="mk-khod" dir="rtl" rows="4">أهطم أمطيش
-جزكص أفتطيش
-دحلع أفذطيش
-بوين أعرطيش</textarea></label>
-      <p class="txt" style="margin-top:10px;font-size:13px;color:var(--muted)">Noms des خدام : lecture du manuscrit, corrigez si besoin (gardé sur le téléphone).</p>
+      <div class="mkrh" style="margin-top:16px"><b>الخدام</b></div>
+      <table class="mkt mkr" id="mk-khodtab"></table>
     </div>
   </div>
 </section>
@@ -1099,14 +1096,17 @@ function mkTranspose(n){ const out=[]; let m=1;
   MK_ROUH.forEach(([el,q,c])=>{ const v=[...q].reduce((a,ch)=>a+ABJAD_OCC[ch],0), r=c-vFin-v, t=mkTranspose(r);
     h+=`<tr><th class="ar">${el}</th><td>${c} − ${vFin} − ${v} = <b>${r}</b> → <bdi class="ar">${[...t].join(" ")}</bdi></td><td class="ar mkrn" dir="rtl">${q}${t}${fin}</td></tr>`; });
   document.getElementById("mk-rouhtab").innerHTML=h;
+  /* Les 4 خدام : même règle avec طيش (= 1019) ; écrits « 4 lettres » + espace + « lettres طيش » */
+  const fk="طيش", vK=[...fk].reduce((a,c)=>a+ABJAD_OCC[c],0), alif=w=>w.replace(/^ا/,"أ");
+  let k="";
+  MK_ROUH.forEach(([el,q,c])=>{ const v=[...q].reduce((a,ch)=>a+ABJAD_OCC[ch],0), r=c-vK-v, t=mkTranspose(r);
+    k+=`<tr><th class="ar">${el}</th><td>${c} − ${vK} − ${v} = <b>${r}</b> → <bdi class="ar">${[...t].join(" ")}</bdi></td><td class="ar mkrn" dir="rtl">${alif(q)} ${alif(t+fk)}</td></tr>`; });
+  document.getElementById("mk-khodtab").innerHTML=k;
 })();
 /* سر الخمس تهمان : méthode de travail (affichable) et noms modifiables gardés sur le téléphone */
 (function(){
   const box=document.getElementById("mk-showmeth"), m=document.getElementById("mk-meth");
   const maj=()=>{ m.hidden=!box.checked; }; box.addEventListener("change",maj); maj();
-  ["mk-khod"].forEach(id=>{ const t=document.getElementById(id);
-    try{ const v=localStorage.getItem(id); if(v!==null) t.value=v; }catch(_){}
-    t.addEventListener("input",()=>{ try{ localStorage.setItem(id,t.value); }catch(_){} }); });
 })();
 ["c1","c2","c3"].forEach(run);
 showTab(location.hash.slice(1));
