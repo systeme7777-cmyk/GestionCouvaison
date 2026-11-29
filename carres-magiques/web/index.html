@@ -10,6 +10,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+@font-face{font-family:"Amiri Quran";src:url("fonts/amiri-quran.woff2") format("woff2");font-display:swap}
 :root{
   --bg:#f3eee3; --card:#fffdf8; --ink:#1b231f; --muted:#6c746e; --line:#e3dccb; --line2:#cfc5ad;
   --brand:#0f3d2e; --brand2:#17543f; --brand-ink:#ffffff; --gold:#b08a35; --gold-soft:#efe2c2;
@@ -199,6 +200,15 @@ html.locked body>header, html.locked body>main{display:none}
 .gzl b{color:var(--gold);font-size:16px}
 .gzp th{font-size:13px;color:var(--ink);width:72px;text-align:left}
 .gzp td{font-size:16px;line-height:1.7}
+.mksteps{margin:0;padding-left:22px;font-size:15px;line-height:1.65}
+.mksteps li{margin-bottom:6px}
+.mkv{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.mkv:last-child{border-bottom:0}
+.mkvl{font-size:26px;color:var(--accent);font-weight:700;text-align:center;line-height:1.4}
+.mkv p{margin:0;font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:20px;line-height:2.2;text-align:right}
+.mkv small{display:block;text-align:right;color:var(--gold);font-size:13px}
+#mk-meth[hidden]{display:none}
+#mk .toggle{margin:4px 0 14px}
 </style>
 </head>
 <body>
@@ -331,6 +341,40 @@ html.locked body>header, html.locked body>main{display:none}
     <button class="btn" id="mk-go">Calculer</button>
   </div>
   <div id="mk-out" hidden></div>
+  <label class="toggle"><input type="checkbox" id="mk-showmeth" checked> Afficher la méthode de travail</label>
+  <div id="mk-meth">
+    <div class="card">
+      <h3>Méthode de travail · <span class="ar">كيفية الاستعمال</span></h3>
+      <ol class="mksteps">
+        <li>Écrire les <b>5 versets</b> ci-dessous, chacun <b>5 fois</b>.</li>
+        <li>Écrire le <b>khatim</b> (carré final) <b>5 fois</b> aussi.</li>
+        <li>Pour un travail de bien (<bdi class="ar">خير</bdi>), y ajouter les noms des <bdi class="ar">روحانيين</bdi> ; pour un travail contraire (<bdi class="ar">شر</bdi>), les noms des <bdi class="ar">خدام</bdi>.</li>
+        <li>Effacer l'écrit dans de l'eau avec du parfum (<bdi class="ar">محو مع الطيب</bdi>) et s'en laver pendant toute la durée du travail.</li>
+        <li>Écrire le khatim <b>une fois</b> sur une feuille que le demandeur (<bdi class="ar">الطالب</bdi>) garde sur lui.</li>
+        <li><b>Dhikr</b> : réciter le nom (ou les noms, ou les versets) <b>25 fois</b>, le nombre du côté du carré.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Les 5 versets · <span class="ar">تهمان</span></h3>
+      <div class="mkv"><span class="mkvl ar">ت</span><div><p class="ar" dir="rtl">تَبَٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ</p><small class="ar" dir="rtl">الملك 1</small></div></div>
+      <div class="mkv"><span class="mkvl ar">ه</span><div><p class="ar" dir="rtl">هُوَ ٱلَّذِىٓ أَنزَلَ ٱلسَّكِينَةَ فِى قُلُوبِ ٱلْمُؤْمِنِينَ لِيَزْدَادُوٓا۟ إِيمَٰنًۭا مَّعَ إِيمَٰنِهِمْ ۗ وَلِلَّهِ جُنُودُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًۭا</p><small class="ar" dir="rtl">الفتح 4</small></div></div>
+      <div class="mkv"><span class="mkvl ar">م</span><div><p class="ar" dir="rtl">مَّثَلُ ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُمْ فِى سَبِيلِ ٱللَّهِ كَمَثَلِ حَبَّةٍ أَنۢبَتَتْ سَبْعَ سَنَابِلَ فِى كُلِّ سُنۢبُلَةٍۢ مِّا۟ئَةُ حَبَّةٍۢ ۗ وَٱللَّهُ يُضَٰعِفُ لِمَن يَشَآءُ ۗ وَٱللَّهُ وَٰسِعٌ عَلِيمٌ</p><small class="ar" dir="rtl">البقرة 261</small></div></div>
+      <div class="mkv"><span class="mkvl ar">ا</span><div><p class="ar" dir="rtl">ٱلْحَمْدُ لِلَّهِ ٱلَّذِىٓ أَنزَلَ عَلَىٰ عَبْدِهِ ٱلْكِتَٰبَ وَلَمْ يَجْعَل لَّهُۥ عِوَجَا ۜ</p><small class="ar" dir="rtl">الكهف 1</small></div></div>
+      <div class="mkv"><span class="mkvl ar">ن</span><div><p class="ar" dir="rtl">نٓ ۚ وَٱلْقَلَمِ وَمَا يَسْطُرُونَ</p><small class="ar" dir="rtl">القلم 1</small></div></div>
+    </div>
+    <div class="card">
+      <h3>Noms · <span class="ar">الروحانيون والخدام</span></h3>
+      <label>الروحانيون (modifiable)<textarea id="mk-rouh" dir="rtl" rows="4">أهطمحلشيائل
+جزكصحنتشيائل
+دحلعحندشيائل
+بوينحمرشيائل</textarea></label>
+      <label style="margin-top:12px">الخدام (modifiable)<textarea id="mk-khod" dir="rtl" rows="4">أهطم أمطيش
+جزكص أفتطيش
+دحلع أفذطيش
+بوين أعرطيش</textarea></label>
+      <p class="txt" style="margin-top:10px;font-size:13px;color:var(--muted)">Lecture du manuscrit à vérifier : corrigez si besoin, vos corrections sont gardées sur le téléphone.</p>
+    </div>
+  </div>
 </section>
 
 <!-- ============ الجواهر الأربع (3×3, 4 joyaux de 3 noms) ============ -->
@@ -1036,6 +1080,15 @@ function runGZ(){
 document.getElementById("gz-go").addEventListener("click",runGZ);
 document.querySelectorAll("#gz input").forEach(e=>e.addEventListener(e.type==="checkbox"?"change":"input",runGZ));
 runGZ();
+
+/* سر الخمس تهمان : méthode de travail (affichable) et noms modifiables gardés sur le téléphone */
+(function(){
+  const box=document.getElementById("mk-showmeth"), m=document.getElementById("mk-meth");
+  const maj=()=>{ m.hidden=!box.checked; }; box.addEventListener("change",maj); maj();
+  ["mk-rouh","mk-khod"].forEach(id=>{ const t=document.getElementById(id);
+    try{ const v=localStorage.getItem(id); if(v!==null) t.value=v; }catch(_){}
+    t.addEventListener("input",()=>{ try{ localStorage.setItem(id,t.value); }catch(_){} }); });
+})();
 ["c1","c2","c3"].forEach(run);
 showTab(location.hash.slice(1));
 
