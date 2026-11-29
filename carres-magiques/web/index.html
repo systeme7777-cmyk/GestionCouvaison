@@ -1086,9 +1086,12 @@ runGZ();
 const MK_ROUH=[["نار","اهطم"],["هواء","جزكص"],["ماء","دحلع"],["تراب","بوين"]];
 const MK_INV={1:"ا",2:"ب",3:"ج",4:"د",5:"ه",6:"و",7:"ز",8:"ح",9:"ط",10:"ي",20:"ك",30:"ل",40:"م",50:"ن",60:"ص",70:"ع",80:"ف",90:"ض",
   100:"ق",200:"ر",300:"س",400:"ت",500:"ث",600:"خ",700:"ذ",800:"ظ",900:"غ",1000:"ش"};
-function mkTranspose(n){ const out=[]; let m=1;
-  while(n>0 && m<=1000){ const d=(m===1000)?n:(n%10); if(d){ if(m===1000){ if(d>1&&MK_INV[d]) out.push(MK_INV[d]); out.push("ش"); } else out.push(MK_INV[d*m]); }
-    n=(m===1000)?0:Math.floor(n/10); m*=10; }
+function mkTranspose(n){
+  /* unités, dizaines, centaines, puis milliers : 1000 = ش, 2000 = بش, 3000 = جش, 4000 = دش… */
+  const out=[], r=n%1000, th=Math.floor(n/1000);
+  const u=r%10, d=Math.floor(r/10)%10, c=Math.floor(r/100);
+  if(u) out.push(MK_INV[u]); if(d) out.push(MK_INV[d*10]); if(c) out.push(MK_INV[c*100]);
+  if(th===1) out.push("ش"); else if(th>1) out.push(mkTranspose(th)+"ش");
   return out.join(""); }
 /* Les 4 روحانيين et les 4 خدام, calculés avec les vrais totaux des éléments (E) du calcul :
    روحاني = 4 lettres + transposition(total − 42 − 4 lettres) + ياءل ;
