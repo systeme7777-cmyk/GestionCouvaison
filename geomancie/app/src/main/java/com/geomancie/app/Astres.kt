@@ -10,9 +10,9 @@ import com.geomancie.app.R.string as S
 enum class Astre(val symbole: String, @StringRes val nom: Int, @StringRes val nomArabe: Int, val figures: List<Int>) {
     SATURNE("♄", S.astre_saturne, S.astre_saturne_ar, listOf(10, 8)),     // 1221, 2221
     JUPITER("♃", S.astre_jupiter, S.astre_jupiter_ar, listOf(3, 2)),      // 2111, 1222
-    MARS("♂︎", S.astre_mars, S.astre_mars_ar, listOf(14, 7)),        // 1211, 2122
+    MARS("♂︎", S.astre_mars, S.astre_mars_ar, listOf(1, 7)),         // Youssouf 1121, 2122
     SOLEIL("☉", S.astre_soleil, S.astre_soleil_ar, listOf(15, 9)),        // 2121, 1122
-    VENUS("♀︎", S.astre_venus, S.astre_venus_ar, listOf(12, 1)),     // 2211, 1121
+    VENUS("♀︎", S.astre_venus, S.astre_venus_ar, listOf(12, 14)),    // 2211, Younous 1211
     MERCURE("☿", S.astre_mercure, S.astre_mercure_ar, listOf(16, 11)),    // 2222, 2112
     LUNE("☾", S.astre_lune, S.astre_lune_ar, listOf(4, 5)),               // 2212, 1111
     TETE("☊", S.astre_tete, S.astre_tete_ar, listOf(6)),                  // 1212
