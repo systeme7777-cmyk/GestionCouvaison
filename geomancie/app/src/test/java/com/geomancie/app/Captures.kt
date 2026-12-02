@@ -58,6 +58,7 @@ class Captures {
     @Test fun saklaBouclier() = shot("sakla_bouclier") {
         EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, saklaInitiale = listOf(3, 5, 11, 15)) {}
     }
+    @Test fun activation() = shot("activation") { EcranActivation {} }
     @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false) {} }
     @Test fun historique() = shot("historique") {
         EcranHistorique(listOf(consult, consult.copy(id = 2, client = "Awa Diallo", question = "Mariage")), Donnees.get(paparazzi.context), {}, {}, {})

@@ -202,4 +202,12 @@
     <string name="sakla_absente">Absente du thème</string>
     <string name="sakla_effacer">Effacer la combinaison</string>
     <string name="signature" translatable="false">BY GIGABYTES ANSAR</string>
+    <string name="act_titre">Activation</string>
+    <string name="act_aide">Entrez votre code d\'activation pour utiliser l\'application. Une connexion Internet est nécessaire une seule fois.</string>
+    <string name="act_champ">Code d\'activation (AG-XXXX-XXXX)</string>
+    <string name="act_bouton">Activer</string>
+    <string name="act_invalide">Ce code n\'est pas valide.</string>
+    <string name="act_deja">Ce code a déjà été utilisé sur un autre téléphone.</string>
+    <string name="act_reseau">Pas de connexion au serveur. Vérifiez Internet et réessayez.</string>
+    <string name="act_attente">Vérification…</string>
 </resources>

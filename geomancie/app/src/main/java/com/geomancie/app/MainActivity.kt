@@ -59,7 +59,11 @@ class MainActivity : ComponentActivity() {
 
                 BackHandler(enabled = pile.size > 1) { retour() }
 
+                var active by remember { mutableStateOf(Activation.estActive(this@MainActivity)) }
                 FondEtoile {
+                  if (!active) {
+                    com.geomancie.app.ui.EcranActivation { active = true }
+                  } else {
                     AnimatedContent(
                         targetState = pile.last(),
                         transitionSpec = {
@@ -101,6 +105,7 @@ class MainActivity : ComponentActivity() {
                             is Ecran.Lecture -> EcranLecture(donnees, ecran.consultation, ::retour) { aller(Ecran.Figure(it)) }
                         }
                     }
+                  }
                 }
             }
         }

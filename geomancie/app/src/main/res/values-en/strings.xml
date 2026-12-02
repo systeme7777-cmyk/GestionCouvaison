@@ -192,4 +192,12 @@
     <string name="sakla_presente">Present in the chart: house(s) %s</string>
     <string name="sakla_absente">Not in the chart</string>
     <string name="sakla_effacer">Clear the combination</string>
+    <string name="act_titre">Activation</string>
+    <string name="act_aide">Enter your activation code to use the app. An Internet connection is needed only once.</string>
+    <string name="act_champ">Activation code (AG-XXXX-XXXX)</string>
+    <string name="act_bouton">Activate</string>
+    <string name="act_invalide">This code is not valid.</string>
+    <string name="act_deja">This code has already been used on another phone.</string>
+    <string name="act_reseau">Cannot reach the server. Check your Internet connection and try again.</string>
+    <string name="act_attente">Checking…</string>
 </resources>

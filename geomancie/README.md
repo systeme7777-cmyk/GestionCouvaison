@@ -29,6 +29,14 @@ Application Android de géomancie (l'art du sable), construite à partir du fich
   dignités des planètes dans les 12 signes, jours lunaires négatifs (3, 5, 13, 16, 21, 26).
 - **Langues** : français, anglais et arabe (sélecteur sur l'accueil, affichage de droite à gauche en arabe).
 
+## Activation
+L'application demande un code au premier lancement (Internet nécessaire une seule fois).
+Les empreintes SHA-256 de 100 codes sont dans la table `astro_codes` du projet Supabase
+« Gestion Couvaison » ; la fonction `astro_activer(p_code, p_appareil)` marque un code comme
+utilisé par un téléphone (le même téléphone peut se réactiver, un autre est refusé).
+Les codes en clair ne sont pas dans ce dépôt.
+Suivi : `select count(*) total, count(utilise_le) utilises from astro_codes;`
+
 ## Structure
 - `app/src/main/assets/geomancie.json` : toutes les données extraites de l'Excel (français).
 - `geomancie_en.json`, `geomancie_ar.json` : traductions (générées depuis `traductions/`).

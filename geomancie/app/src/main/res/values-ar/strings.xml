@@ -192,4 +192,12 @@
     <string name="sakla_presente">موجود في الزايرجة: البيت(ـوت) %s</string>
     <string name="sakla_absente">غير موجود في الزايرجة</string>
     <string name="sakla_effacer">مسح التركيب</string>
+    <string name="act_titre">التفعيل</string>
+    <string name="act_aide">أدخل رمز التفعيل لاستعمال التطبيق. الاتصال بالإنترنت ضروري مرة واحدة فقط.</string>
+    <string name="act_champ">رمز التفعيل (AG-XXXX-XXXX)</string>
+    <string name="act_bouton">تفعيل</string>
+    <string name="act_invalide">هذا الرمز غير صالح.</string>
+    <string name="act_deja">هذا الرمز استُعمل من قبل على هاتف آخر.</string>
+    <string name="act_reseau">تعذر الاتصال بالخادم. تحقق من الإنترنت وأعد المحاولة.</string>
+    <string name="act_attente">جارٍ التحقق…</string>
 </resources>
