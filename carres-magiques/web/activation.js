@@ -1,4 +1,4 @@
-/* Activation hors ligne : chaque code s'utilise une seule fois par téléphone.
+/* Activation : chaque code n'active qu'un seul téléphone (vérifié en ligne sur Supabase).
    Seules les empreintes SHA-256 des codes sont stockées ici. */
 (function(){
 const PEPPER="GIGABYTES-ANSAR|v1|";
@@ -37,14 +37,42 @@ inp.addEventListener("input",()=>{
   let v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
   inp.value=v.replace(/(.{4})(?=.)/g,"$1-"); err.textContent="";
 });
-function tryCode(){
+/* Vérification en ligne sur Supabase : chaque code ne peut activer qu'UN seul téléphone.
+   Le serveur ne reçoit qu'une empreinte du code (jamais le code lui-même). */
+const SB_URL="https://brjygurugytgfbhioxkw.supabase.co/rest/v1/rpc/cm_activer";
+const SB_KEY="sb_publishable_oeLV_qL2oOWBk8ywLyMYzQ_8aqYXHmo";
+function deviceId(){
+  try{ if(window.CMAndroid&&CMAndroid.deviceId){ const d=CMAndroid.deviceId(); if(d) return "a:"+d; } }catch(_){}
+  let d=get("cm-device");
+  if(!d){ d="w:"+Array.from({length:16},()=>"0123456789abcdef"[Math.floor(Math.random()*16)]).join(""); set("cm-device",d); }
+  return d;
+}
+async function verifierEnLigne(raw){
+  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const r=await fetch(SB_URL,{method:"POST",signal:ctrl.signal,
+      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({p_id:sha256("GIGABYTES-ANSAR|used|v1|"+raw),p_device:deviceId()})});
+    if(!r.ok) return "erreur";
+    return await r.json();
+  }catch(_){ return "reseau"; }
+  finally{ clearTimeout(t); }
+}
+let busy=false;
+async function tryCode(){
+  if(busy) return;
   const raw=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(raw.length!==12){ err.textContent="Le code contient 12 caractères."; return; }
   const h=sha256(PEPPER+raw);
-  let used=[]; try{used=JSON.parse(get(USED)||"[]");}catch(_){}
-  if(used.includes(h)){ err.textContent="Ce code a déjà été utilisé."; return; }
   if(!CODES.has(h)){ err.textContent="Code invalide."; inp.classList.add("shake"); setTimeout(()=>inp.classList.remove("shake"),400); return; }
-  used.push(h); set(USED,JSON.stringify(used)); set(KEY,h); unlock();
+  busy=true; btn.disabled=true; btn.textContent="Vérification…"; err.textContent="";
+  const res=await verifierEnLigne(raw);
+  busy=false; btn.disabled=false; btn.textContent="Activer";
+  if(res==="ok"){ let used=[]; try{used=JSON.parse(get(USED)||"[]");}catch(_){} used.push(h); set(USED,JSON.stringify(used)); set(KEY,h); unlock(); return; }
+  if(res==="deja"){ err.textContent="Ce code a déjà été utilisé sur un autre téléphone."; return; }
+  if(res==="invalide"){ err.textContent="Code invalide."; return; }
+  if(res==="reseau"){ err.textContent="Connexion internet nécessaire pour activer (une seule fois)."; return; }
+  err.textContent="Activation impossible pour le moment. Réessayez.";
 }
 btn.addEventListener("click",tryCode);
 inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); tryCode(); } });
