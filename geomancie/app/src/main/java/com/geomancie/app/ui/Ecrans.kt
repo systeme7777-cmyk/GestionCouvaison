@@ -137,13 +137,6 @@ fun EcranAccueil(
             color = Couleurs.Texte,
             fontWeight = FontWeight.Bold,
         )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.accueil_sous_titre),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Couleurs.Texte2,
-            textAlign = TextAlign.Center,
-        )
         Spacer(Modifier.height(36.dp))
 
         CarteMenu(stringResource(R.string.menu_tirage), stringResource(R.string.menu_tirage_sous), "✦", onTirage)

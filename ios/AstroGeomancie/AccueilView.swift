@@ -22,8 +22,6 @@ struct AccueilView: View {
                 Text(L.t("app_name")).font(Police.serif(30)).kerning(2).foregroundColor(C.accent)
                     .lineLimit(1).minimumScaleFactor(0.6).padding(.top, 26)
                 Text(L.t("signature")).font(Police.texte(15, .bold)).kerning(3).foregroundColor(C.texte).padding(.top, 4)
-                Text(L.t("accueil_sous_titre")).font(Police.texte(14)).foregroundColor(C.texte2)
-                    .multilineTextAlignment(.center).padding(.top, 6)
                 VStack(spacing: 14) {
                     carteMenu(L.t("menu_tirage"), L.t("menu_tirage_sous"), "sparkle") { routeur.aller(.tirage) }
                     carteMenu(L.t("menu_consultations"),
