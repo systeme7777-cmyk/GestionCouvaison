@@ -12,12 +12,12 @@ struct LectureView: View {
     @State private var apparu = false
 
     private var lecture: Lecture { Interpretation.lire(consultation.meres) }
+    private func fig(_ lec: Lecture, _ h: Int) -> Figure { L.donnees.figure(lec.figures[h - 1]) }
 
     var body: some View {
         let lec = lecture
         let d = L.donnees
         let resultatSakla = Geomancie.sakla(lec.maisons, choixSakla).map(Geomancie.numero)
-        func fig(_ h: Int) -> Figure { d.figure(lec.figures[h - 1]) }
 
         VStack(spacing: 0) {
             BarreHaut(titre: L.t("lecture_titre"))
@@ -39,18 +39,18 @@ struct LectureView: View {
                     // Synthèse
                     TitreSection(texte: L.t("synthese"))
                     let hp = lec.probleme
-                    carteVerdict(L.t("probleme_titre", hp), "\(d.maison(hp).nom) · \(fig(hp).latin)", fig(hp).textes[hp - 1], C.defavorable) { maisonChoisie = MaisonChoisie(id: hp) }
+                    carteVerdict(L.t("probleme_titre", hp), "\(d.maison(hp).nom) · \(fig(lec, hp).latin)", fig(lec, hp).textes[hp - 1], C.defavorable) { maisonChoisie = MaisonChoisie(id: hp) }
                     if let dm = lec.damir {
-                        carteVerdict(L.t("damir_titre", dm), "\(d.maison(dm).nom) · \(fig(dm).latin)", fig(dm).textes[dm - 1], C.vertBord) { maisonChoisie = MaisonChoisie(id: dm) }
+                        carteVerdict(L.t("damir_titre", dm), "\(d.maison(dm).nom) · \(fig(lec, dm).latin)", fig(lec, dm).textes[dm - 1], C.vertBord) { maisonChoisie = MaisonChoisie(id: dm) }
                     } else {
                         Text(L.t("damir_aucun")).font(Police.texte(14)).foregroundColor(C.texte2).padding(.bottom, 10)
                     }
-                    let juge = fig(15)
+                    let juge = fig(lec, 15)
                     carteVerdict(L.t("juge_maison"), juge.latin + " · " + juge.nom, juge.textes[14], C.element(juge.elementCode)) { routeur.aller(.figure(juge.num)) }
                     let cc = lec.caseClient
-                    carteVerdict(L.t("case_label", cc), "\(d.maison(cc).nom) · \(fig(cc).latin)", fig(cc).textes[cc - 1], C.accent) { maisonChoisie = MaisonChoisie(id: cc) }
+                    carteVerdict(L.t("case_label", cc), "\(d.maison(cc).nom) · \(fig(lec, cc).latin)", fig(lec, cc).textes[cc - 1], C.accent) { maisonChoisie = MaisonChoisie(id: cc) }
 
-                    let f1 = fig(1)
+                    let f1 = fig(lec, 1)
                     let jl = Dignites.jourLunaire(consultation.date)
                     let neg = Dignites.joursLunairesNegatifs.contains(jl)
                     Carte {
@@ -101,7 +101,7 @@ struct LectureView: View {
                         Text(L.t("numerotation_intro", f1.latin, f1.num)).font(Police.texte(14)).foregroundColor(C.texte2).padding(.bottom, 8)
                         ForEach(1...16, id: \.self) { k in
                             let h = (lec.numerotation.firstIndex(of: k) ?? 0) + 1
-                            let f = fig(h)
+                            let f = fig(lec, h)
                             Button { maisonChoisie = MaisonChoisie(id: h) } label: {
                                 Carte(bordure: k == 1 ? C.accent : C.bordure, padding: 14) {
                                     HStack(spacing: 12) {
@@ -139,75 +139,72 @@ struct LectureView: View {
 
     // MARK: - Bouclier
 
-    private func bouclier(_ lec: Lecture, _ resultatSakla: Int?) -> some View {
-        func cellule(_ h: Int, point: CGFloat) -> some View {
-            let f = L.donnees.figure(lec.figures[h - 1])
-            let astre = Astre.deFigure(f.num)
-            let probleme = h == lec.probleme
-            let damir = h == lec.damir
-            let sakla = resultatSakla != nil && lec.figures[h - 1] == resultatSakla
-            let accent = numeroter ? lec.numerotation[h - 1] == 1 : (h == 15 || h == lec.caseClient)
-            let fond: Color = damir ? C.vertClair.opacity(0.55) : probleme ? C.defavorable.opacity(0.22) : accent ? C.accent.opacity(0.12) : C.carte
-            let bord: Color = probleme ? C.defavorable : sakla ? C.air : damir ? C.vertBord : accent ? C.accent : C.bordure
-            return Button { maisonChoisie = MaisonChoisie(id: h) } label: {
-                VStack(spacing: 4) {
-                    if numeroter {
-                        Text("\(lec.numerotation[h - 1])").font(Police.texte(11, .bold)).foregroundColor(C.surAccent)
-                            .frame(width: 22, height: 22).background(Circle().fill(C.accent))
-                    } else {
-                        Text("\(h) \(astre.symbole)").font(Police.texte(11, .medium)).foregroundColor(C.accent).lineLimit(1)
-                    }
-                    FigurePoints(lignes: f.lignes, point: point, couleur: C.element(f.elementCode))
-                    if h <= 12 {
-                        let s = Dignites.signes[h - 1]
-                        Text(s.symbole).font(.system(size: 15)).foregroundColor(C.element(s.element))
-                    } else {
-                        Text(Dignites.nomsCelestes[h - 13]).font(Police.texte(15, .bold)).foregroundColor(C.accent)
-                    }
-                }
-                .padding(.vertical, 8).padding(.horizontal, 2)
-                .frame(maxWidth: .infinity)
-                .background(RoundedRectangle(cornerRadius: 12).fill(fond))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(bord, lineWidth: (probleme || damir || sakla) ? 2 : 1))
-                .opacity(apparu ? 1 : 0)
-                .scaleEffect(apparu ? 1 : 0.7)
-                .animation(.easeOut(duration: 0.45).delay(Double(h) * 0.08), value: apparu)
-            }
-            .buttonStyle(.plain)
+    private func cellule(_ lec: Lecture, _ h: Int, _ point: CGFloat, _ resultatSakla: Int?) -> some View {
+        let num = lec.figures[h - 1]
+        let etat = EtatCase(
+            probleme: h == lec.probleme,
+            damir: h == lec.damir,
+            sakla: resultatSakla != nil && num == resultatSakla,
+            accent: numeroter ? lec.numerotation[h - 1] == 1 : (h == 15 || h == lec.caseClient),
+            numero: numeroter ? lec.numerotation[h - 1] : nil
+        )
+        return Button { maisonChoisie = MaisonChoisie(id: h) } label: {
+            CaseBouclierView(maison: h, figure: L.donnees.figure(num), point: point, etat: etat, apparu: apparu)
         }
-        return Carte(padding: 10) {
+        .buttonStyle(.plain)
+    }
+
+    private func ligne(_ lec: Lecture, _ maisons: [Int], _ point: CGFloat, _ espace: CGFloat, _ rs: Int?) -> some View {
+        HStack(spacing: espace) {
+            ForEach(maisons, id: \.self) { h in cellule(lec, h, point, rs) }
+        }
+    }
+
+    private func bouclier(_ lec: Lecture, _ rs: Int?) -> some View {
+        Carte(padding: 10) {
             groupe("groupe_meres_filles")
-            HStack(spacing: 4) { ForEach(Array((1...8).reversed()), id: \.self) { cellule($0, point: 5) } }
+            ligne(lec, [8, 7, 6, 5, 4, 3, 2, 1], 5, 4, rs)
             groupe("groupe_nieces").padding(.top, 8)
-            HStack(spacing: 6) { ForEach(Array((9...12).reversed()), id: \.self) { cellule($0, point: 7) } }
+            ligne(lec, [12, 11, 10, 9], 7, 6, rs)
             groupe("groupe_temoins").padding(.top, 8)
-            HStack(spacing: 8) {
-                Spacer().frame(maxWidth: .infinity)
-                cellule(14, point: 8).frame(maxWidth: .infinity).layoutPriority(1)
-                cellule(13, point: 8).frame(maxWidth: .infinity).layoutPriority(1)
-                Spacer().frame(maxWidth: .infinity)
-            }
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading) { groupe("sentence"); cellule(16, point: 8) }
-                VStack(alignment: .leading) { Text(L.t("le_juge")).font(Police.texte(11, .medium)).foregroundColor(C.accent).padding(.leading, 4); cellule(15, point: 11) }
-                    .frame(maxWidth: .infinity).layoutPriority(1.4)
-            }
-            .padding(.top, 8)
-            HStack(spacing: 6) {
-                Circle().fill(C.defavorable).frame(width: 10, height: 10)
-                Text(L.t("probleme_legende")).font(Police.texte(11, .medium)).foregroundColor(C.defavorable)
-            }
-            .frame(maxWidth: .infinity).padding(.top, 8)
-            if lec.damir != nil {
-                HStack(spacing: 6) {
-                    Circle().fill(C.vertClair).frame(width: 10, height: 10).overlay(Circle().stroke(C.vertBord))
-                    Text(L.t("damir_legende")).font(Police.texte(11, .medium)).foregroundColor(C.vertBord)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            Text(L.t("toucher_maison")).font(Police.texte(11, .medium)).foregroundColor(C.texte2).frame(maxWidth: .infinity).padding(.top, 4)
+            ligne(lec, [14, 13], 8, 8, rs).padding(.horizontal, 50)
+            basBouclier(lec, rs)
+            legendes(lec)
         }
         .environment(\.layoutDirection, .leftToRight) // disposition traditionnelle, même en arabe
+    }
+
+    private func basBouclier(_ lec: Lecture, _ rs: Int?) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                groupe("sentence")
+                cellule(lec, 16, 8, rs)
+            }
+            .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(L.t("le_juge")).font(Police.texte(11, .medium)).foregroundColor(C.accent).padding(.leading, 4).padding(.bottom, 4)
+                cellule(lec, 15, 11, rs)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.top, 8)
+    }
+
+    @ViewBuilder
+    private func legendes(_ lec: Lecture) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(C.defavorable).frame(width: 10, height: 10)
+            Text(L.t("probleme_legende")).font(Police.texte(11, .medium)).foregroundColor(C.defavorable)
+        }
+        .frame(maxWidth: .infinity).padding(.top, 8)
+        if lec.damir != nil {
+            HStack(spacing: 6) {
+                Circle().fill(C.vertClair).frame(width: 10, height: 10).overlay(Circle().stroke(C.vertBord))
+                Text(L.t("damir_legende")).font(Police.texte(11, .medium)).foregroundColor(C.vertBord)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        Text(L.t("toucher_maison")).font(Police.texte(11, .medium)).foregroundColor(C.texte2).frame(maxWidth: .infinity).padding(.top, 4)
     }
 
     private func groupe(_ cle: String) -> some View {
@@ -379,5 +376,70 @@ struct DetailMaisonView: View {
             .padding(20)
         }
         .background(C.surface.ignoresSafeArea())
+    }
+}
+
+struct EtatCase {
+    let probleme: Bool
+    let damir: Bool
+    let sakla: Bool
+    let accent: Bool
+    let numero: Int?
+}
+
+/// Une case du bouclier.
+struct CaseBouclierView: View {
+    let maison: Int
+    let figure: Figure
+    let point: CGFloat
+    let etat: EtatCase
+    let apparu: Bool
+
+    private var fond: Color {
+        if etat.damir { return C.vertClair.opacity(0.55) }
+        if etat.probleme { return C.defavorable.opacity(0.22) }
+        if etat.accent { return C.accent.opacity(0.12) }
+        return C.carte
+    }
+    private var bord: Color {
+        if etat.probleme { return C.defavorable }
+        if etat.sakla { return C.air }
+        if etat.damir { return C.vertBord }
+        if etat.accent { return C.accent }
+        return C.bordure
+    }
+    private var epais: CGFloat { (etat.probleme || etat.damir || etat.sakla) ? 2 : 1 }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            entete
+            FigurePoints(lignes: figure.lignes, point: point, couleur: C.element(figure.elementCode))
+            pied
+        }
+        .padding(.vertical, 8).padding(.horizontal, 2)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12).fill(fond))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(bord, lineWidth: epais))
+        .opacity(apparu ? 1 : 0)
+        .scaleEffect(apparu ? 1 : 0.7)
+        .animation(.easeOut(duration: 0.45).delay(Double(maison) * 0.08), value: apparu)
+    }
+
+    @ViewBuilder private var entete: some View {
+        if let n = etat.numero {
+            Text("\(n)").font(Police.texte(11, .bold)).foregroundColor(C.surAccent)
+                .frame(width: 22, height: 22).background(Circle().fill(C.accent))
+        } else {
+            Text("\(maison) \(Astre.deFigure(figure.num).symbole)").font(Police.texte(11, .medium)).foregroundColor(C.accent).lineLimit(1)
+        }
+    }
+
+    @ViewBuilder private var pied: some View {
+        if maison <= 12 {
+            let s = Dignites.signes[maison - 1]
+            Text(s.symbole).font(.system(size: 15)).foregroundColor(C.element(s.element))
+        } else {
+            Text(Dignites.nomsCelestes[maison - 13]).font(Police.texte(15, .bold)).foregroundColor(C.accent)
+        }
     }
 }
