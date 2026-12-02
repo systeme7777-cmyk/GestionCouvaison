@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.geomancie.app.R
@@ -118,7 +119,8 @@ fun EcranLecture(
                         astre = com.geomancie.app.Astre.deFigure(lecture.figures[h - 1]).symbole,
                         numero = if (numeroter) lecture.numerotation[h - 1] else null,
                         lignes = maisons[h - 1],
-                        nom = if (nom) fig(h).latin else null,
+                        nom = null,
+                        signe = if (h <= 12) com.geomancie.app.Dignites.SIGNES[h - 1] else null,
                         point = point,
                         couleur = Couleurs.element(fig(h).elementCode),
                         accent = if (numeroter) lecture.numerotation[h - 1] == 1 else h == 15 || h == lecture.caseClient,
@@ -424,6 +426,7 @@ fun EcranLecture(
 private fun CaseBouclier(
     maison: Int,
     numero: Int?,
+    signe: com.geomancie.app.Signe? = null,
     astre: String = "",
     lignes: List<Int>,
     nom: String?,
@@ -475,6 +478,15 @@ private fun CaseBouclier(
         if (nom != null) {
             Spacer(Modifier.height(6.dp))
             Text(nom, style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (signe != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                signe.symbole,
+                fontSize = 15.sp,
+                color = Couleurs.element(signe.elementCode),
+                maxLines = 1,
+            )
         }
     }
 }
