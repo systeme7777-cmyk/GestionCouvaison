@@ -27,7 +27,7 @@ struct HistoriqueView: View {
                                             if !c.question.isEmpty {
                                                 Text(c.question).font(Police.texte(14)).foregroundColor(C.texte2).lineLimit(2)
                                             }
-                                            Text(dateTexte(c.date, L.locale) + " · " + L.t("juge_court", L.donnees.figure(Geomancie.numero(juge)).latin))
+                                            Text("\(dateTexte(c.date, L.locale)) · \(L.t("juge_court", L.donnees.figure(Geomancie.numero(juge)).latin))")
                                                 .font(Police.texte(11, .medium)).foregroundColor(C.accent)
                                         }
                                         Spacer()

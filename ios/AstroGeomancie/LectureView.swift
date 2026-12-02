@@ -29,7 +29,7 @@ struct LectureView: View {
                         Text("« \(consultation.question) »").font(Police.texte(16)).foregroundColor(C.accentClair)
                     }
                     Text(dateTexte(consultation.date, L.locale)).font(Police.texte(11, .medium)).foregroundColor(C.texte2)
-                    BoutonOr(texte: numeroter ? L.t("numerotation_masquer") : "№  " + L.t("numerotation"), plein: !numeroter) {
+                    BoutonOr(texte: numeroter ? L.t("numerotation_masquer") : "№  \(L.t("numerotation"))", plein: !numeroter) {
                         withAnimation { numeroter.toggle() }
                     }
                     .padding(.vertical, 12)
@@ -46,7 +46,7 @@ struct LectureView: View {
                         Text(L.t("damir_aucun")).font(Police.texte(14)).foregroundColor(C.texte2).padding(.bottom, 10)
                     }
                     let juge = fig(lec, 15)
-                    carteVerdict(L.t("juge_maison"), juge.latin + " · " + juge.nom, juge.textes[14], C.element(juge.elementCode)) { routeur.aller(.figure(juge.num)) }
+                    carteVerdict(L.t("juge_maison"), "\(juge.latin) · \(juge.nom)", juge.textes[14], C.element(juge.elementCode)) { routeur.aller(.figure(juge.num)) }
                     let cc = lec.caseClient
                     carteVerdict(L.t("case_label", cc), "\(d.maison(cc).nom) · \(fig(lec, cc).latin)", fig(lec, cc).textes[cc - 1], C.accent) { maisonChoisie = MaisonChoisie(id: cc) }
 
@@ -87,7 +87,7 @@ struct LectureView: View {
                         Carte {
                             Text(L.t("sante_intro", f1.latin)).font(Police.texte(14)).foregroundColor(C.texte2)
                             ForEach(lec.sante, id: \.self) { h in
-                                Text("•  " + d.maison(h).corps + "  (" + L.t("maison_n", h) + ")").font(Police.texte(16)).foregroundColor(C.texte).padding(.top, 4)
+                                Text("•  \(d.maison(h).corps)  (\(L.t("maison_n", h)))").font(Police.texte(16)).foregroundColor(C.texte).padding(.top, 4)
                             }
                         }
                     }
@@ -108,7 +108,7 @@ struct LectureView: View {
                                         Text("\(k)").font(Police.texte(16, .bold)).foregroundColor(C.surAccent).frame(width: 40, height: 40).background(Circle().fill(C.accent))
                                         FigurePoints(lignes: f.lignes, point: 5, couleur: C.element(f.elementCode)).frame(width: 34)
                                         VStack(alignment: .leading, spacing: 2) {
-                                            Text((L.t("numerotation_ligne", k, h) + " · " + d.maison(k).nom).uppercased()).font(Police.texte(11, .medium)).foregroundColor(C.accent)
+                                            Text("\(L.t("numerotation_ligne", k, h)) · \(d.maison(k).nom)".uppercased()).font(Police.texte(11, .medium)).foregroundColor(C.accent)
                                             Text("\(f.latin) — \(f.nom)").font(Police.texte(16, .semibold)).foregroundColor(C.texte)
                                             Text(f.textes[k - 1]).font(Police.texte(14)).foregroundColor(C.texte2).lineLimit(3)
                                         }
@@ -240,7 +240,7 @@ struct LectureView: View {
                         Text(f.textes[h - 1]).font(Police.texte(14)).foregroundColor(C.texte2).lineLimit(2).multilineTextAlignment(.leading)
                         let sac = f.sacrificesMaisons[h - 1]
                         if !sac.isEmpty {
-                            Text("✦ " + L.t("sacrifice") + " : " + sac).font(Police.texte(14)).foregroundColor(C.accent).lineLimit(2)
+                            Text("✦ \(L.t("sacrifice")) : \(sac)").font(Police.texte(14)).foregroundColor(C.accent).lineLimit(2)
                         }
                     }
                 }
@@ -252,52 +252,27 @@ struct LectureView: View {
     // MARK: - Sakla
 
     private func sakla(_ lec: Lecture, _ resultat: Int?) -> some View {
+        SaklaView(lec: lec, resultat: resultat, choix: $choixSakla) { h in maisonChoisie = MaisonChoisie(id: h) }
+    }
+}
+
+/// Sakla : combinaison libre de maisons.
+struct SaklaView: View {
+    @EnvironmentObject var L: Langue
+    let lec: Lecture
+    let resultat: Int?
+    @Binding var choix: [Int]
+    let onMaison: (Int) -> Void
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             TitreSection(texte: L.t("sakla_titre"))
             Carte(bordure: C.air.opacity(0.6)) {
                 Text(L.t("sakla_aide")).font(Police.texte(14)).foregroundColor(C.texte2)
-                LazyVGrid(columns: Array(repeating: GridItem(.fixed(40), spacing: 6), count: 7), alignment: .leading, spacing: 6) {
-                    ForEach(1...16, id: \.self) { h in
-                        let pris = choixSakla.contains(h)
-                        Button {
-                            if pris { choixSakla.removeAll { $0 == h } } else { choixSakla.append(h) }
-                        } label: {
-                            Text("\(h)").font(Police.texte(15, .bold)).foregroundColor(pris ? C.surAccent : C.texte)
-                                .frame(width: 38, height: 38)
-                                .background(Circle().fill(pris ? C.air : C.carte))
-                                .overlay(Circle().stroke(pris ? C.air : C.bordure, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.top, 10)
+                grille.padding(.top, 10)
                 if let r = resultat {
-                    let f = L.donnees.figure(r)
-                    let ou = (1...16).filter { lec.figures[$0 - 1] == r }
-                    Text(L.t("sakla_combinaison", choixSakla.map(String.init).joined(separator: " + ")))
-                        .font(Police.texte(15, .semibold)).foregroundColor(C.air).padding(.top, 10)
-                    HStack(spacing: 14) {
-                        FigurePoints(lignes: f.lignes, point: 8, couleur: C.element(f.elementCode))
-                            .frame(width: 72, height: 72)
-                            .background(RoundedRectangle(cornerRadius: 16).fill(C.air.opacity(0.12)))
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("\(f.latin) — \(f.nom)").font(Police.texte(16, .semibold)).foregroundColor(C.texte)
-                            if ou.isEmpty {
-                                Text(L.t("sakla_absente")).font(Police.texte(16, .bold)).foregroundColor(C.defavorable)
-                            } else {
-                                Text(L.t("sakla_presente", ou.map(String.init).joined(separator: ", "))).font(Police.texte(16, .bold)).foregroundColor(C.favorable)
-                            }
-                        }
-                    }
-                    .padding(.top, 8)
-                    ForEach(ou, id: \.self) { h in
-                        Button { maisonChoisie = MaisonChoisie(id: h) } label: {
-                            Text("› " + L.t("maison_n", h) + " · " + L.donnees.maison(h).nom + " : " + f.textes[h - 1])
-                                .font(Police.texte(14)).foregroundColor(C.texte).lineLimit(3).multilineTextAlignment(.leading)
-                        }
-                        .buttonStyle(.plain).padding(.top, 6)
-                    }
-                    Button { choixSakla.removeAll() } label: {
+                    ResultatSaklaView(lec: lec, r: r, choix: choix, onMaison: onMaison)
+                    Button { choix.removeAll() } label: {
                         Text(L.t("sakla_effacer")).font(Police.texte(15, .semibold)).foregroundColor(C.accent)
                     }
                     .buttonStyle(.plain).padding(.top, 10)
@@ -306,6 +281,71 @@ struct LectureView: View {
                 }
             }
         }
+    }
+
+    private var grille: some View {
+        let colonnes: [GridItem] = Array(repeating: GridItem(.fixed(40), spacing: 6), count: 7)
+        return LazyVGrid(columns: colonnes, alignment: .leading, spacing: 6) {
+            ForEach(1...16, id: \.self) { h in bouton(h) }
+        }
+    }
+
+    private func bouton(_ h: Int) -> some View {
+        let pris: Bool = choix.contains(h)
+        let fond: Color = pris ? C.air : C.carte
+        let bord: Color = pris ? C.air : C.bordure
+        let texte: Color = pris ? C.surAccent : C.texte
+        return Button {
+            if pris { choix.removeAll { $0 == h } } else { choix.append(h) }
+        } label: {
+            Text("\(h)").font(Police.texte(15, .bold)).foregroundColor(texte)
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(fond))
+                .overlay(Circle().stroke(bord, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct ResultatSaklaView: View {
+    @EnvironmentObject var L: Langue
+    let lec: Lecture
+    let r: Int
+    let choix: [Int]
+    let onMaison: (Int) -> Void
+
+    var body: some View {
+        let f: Figure = L.donnees.figure(r)
+        let ou: [Int] = (1...16).filter { lec.figures[$0 - 1] == r }
+        let combinaison: String = choix.map { String($0) }.joined(separator: " + ")
+        let maisons: String = ou.map { String($0) }.joined(separator: ", ")
+        VStack(alignment: .leading, spacing: 0) {
+            Text(L.t("sakla_combinaison", combinaison))
+                .font(Police.texte(15, .semibold)).foregroundColor(C.air).padding(.top, 10)
+            HStack(spacing: 14) {
+                FigurePoints(lignes: f.lignes, point: 8, couleur: C.element(f.elementCode))
+                    .frame(width: 72, height: 72)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(C.air.opacity(0.12)))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(f.latin) — \(f.nom)").font(Police.texte(16, .semibold)).foregroundColor(C.texte)
+                    if ou.isEmpty {
+                        Text(L.t("sakla_absente")).font(Police.texte(16, .bold)).foregroundColor(C.defavorable)
+                    } else {
+                        Text(L.t("sakla_presente", maisons)).font(Police.texte(16, .bold)).foregroundColor(C.favorable)
+                    }
+                }
+            }
+            .padding(.top, 8)
+            ForEach(ou, id: \.self) { h in ligne(f, h) }
+        }
+    }
+
+    private func ligne(_ f: Figure, _ h: Int) -> some View {
+        let texte: String = "› \(L.t("maison_n", h)) · \(L.donnees.maison(h).nom) : \(f.textes[h - 1])"
+        return Button { onMaison(h) } label: {
+            Text(texte).font(Police.texte(14)).foregroundColor(C.texte).lineLimit(3).multilineTextAlignment(.leading)
+        }
+        .buttonStyle(.plain).padding(.top, 6)
     }
 }
 
@@ -359,13 +399,13 @@ struct DetailMaisonView: View {
 
                 if !m.themes.isEmpty {
                     TitreSection(texte: L.t("domaines"))
-                    ForEach(m.themes, id: \.self) { Text("•  " + $0).font(Police.texte(14)).foregroundColor(C.texte).padding(.bottom, 4) }
+                    ForEach(m.themes, id: \.self) { Text("•  \($0)").font(Police.texte(14)).foregroundColor(C.texte).padding(.bottom, 4) }
                 }
                 if h >= 13 {
-                    Info(label: L.t("nom_celeste"), valeur: Dignites.nomsCelestes[h - 13] + " — " + L.t(Dignites.nomsCelestesCles[h - 13]))
+                    Info(label: L.t("nom_celeste"), valeur: "\(Dignites.nomsCelestes[h - 13]) — \(L.t(Dignites.nomsCelestesCles[h - 13]))")
                 } else {
                     let s = Dignites.signes[h - 1]
-                    Info(label: L.t("colonne_signe"), valeur: s.symbole + " " + L.t(s.cleNom))
+                    Info(label: L.t("colonne_signe"), valeur: "\(s.symbole) \(L.t(s.cleNom))")
                 }
                 HStack(alignment: .top) {
                     Info(label: L.t("direction"), valeur: m.direction)

@@ -55,7 +55,7 @@ struct AstresView: View {
                                     Text(s.symbole).font(.system(size: 20)).foregroundColor(C.element(s.element))
                                     VStack(alignment: .leading, spacing: 0) {
                                         Text(L.t(s.cleNom)).font(Police.texte(14, .semibold)).foregroundColor(C.texte).lineLimit(1)
-                                        Text(L.t(s.cleElement) + " " + L.t(s.cleQualite)).font(Police.texte(10)).foregroundColor(C.texte2).lineLimit(1)
+                                        Text("\(L.t(s.cleElement)) \(L.t(s.cleQualite))").font(Police.texte(10)).foregroundColor(C.texte2).lineLimit(1)
                                     }
                                 }
                                 .frame(width: 116, alignment: .leading)
