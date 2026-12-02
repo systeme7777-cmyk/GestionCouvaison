@@ -120,4 +120,7 @@
     <string name="sacrifices_selon_maison">الصدقات حسب البيت</string>
     <string name="sacrifice_aucun">لا توجد صدقة مذكورة لهذا البيت.</string>
     <string name="sacrifice_source">المصدر: «تعلم علم الرمل»</string>
+    <string name="probleme_titre">المشكلة — البيت %d</string>
+    <string name="probleme_calcul">مجموع نقاط البيوت من 1 إلى 12: %1$d ÷ 12، الباقي %2$d ← البيت %3$d</string>
+    <string name="probleme_legende">بالأحمر: بيت المشكلة</string>
 </resources>

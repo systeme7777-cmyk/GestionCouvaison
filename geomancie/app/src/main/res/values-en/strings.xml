@@ -120,4 +120,7 @@
     <string name="sacrifices_selon_maison">Offerings by house</string>
     <string name="sacrifice_aucun">No offering given for this house.</string>
     <string name="sacrifice_source">Source: « Apprentissage de la géomancie »</string>
+    <string name="probleme_titre">The problem — house %d</string>
+    <string name="probleme_calcul">Total dots of houses 1 to 12: %1$d ÷ 12, remainder %2$d → house %3$d</string>
+    <string name="probleme_legende">In red: the house of the problem</string>
 </resources>

@@ -121,6 +121,7 @@ fun EcranLecture(
                         point = point,
                         couleur = Couleurs.element(fig(h).elementCode),
                         accent = if (numeroter) lecture.numerotation[h - 1] == 1 else h == 15 || h == lecture.caseClient,
+                        probleme = h == lecture.probleme,
                         modifier = m.graphicsLayer {
                             alpha = apparition[h - 1].value
                             scaleX = 0.7f + 0.3f * apparition[h - 1].value
@@ -158,6 +159,15 @@ fun EcranLecture(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(Couleurs.Defavorable))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.probleme_legende), style = MaterialTheme.typography.labelSmall, color = Couleurs.Defavorable)
+                }
                 Text(
                     stringResource(R.string.toucher_maison),
                     style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2,
@@ -171,6 +181,21 @@ fun EcranLecture(
         item {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 TitreSection(stringResource(R.string.synthese))
+
+                val hp = lecture.probleme
+                val fp = fig(hp)
+                CarteVerdict(
+                    stringResource(R.string.probleme_titre, hp),
+                    "${donnees.maison(hp).nom} · ${fp.latin}",
+                    fp.textes[hp - 1],
+                    Couleurs.Defavorable,
+                ) { maisonChoisie = hp }
+                Text(
+                    stringResource(R.string.probleme_calcul, lecture.problemeTotal, lecture.problemeReste, hp),
+                    style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2,
+                    modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                )
+                Spacer(Modifier.height(10.dp))
 
                 val juge = fig(15)
                 CarteVerdict(stringResource(R.string.juge_maison), juge.latin + " · " + juge.nom, juge.textes[14], Couleurs.element(juge.elementCode)) { onFigure(juge.num) }
@@ -303,6 +328,7 @@ fun EcranLecture(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
                 onClick = { maisonChoisie = h },
                 padding = 14.dp,
+                bordure = if (h == lecture.probleme) Couleurs.Defavorable else Couleurs.Bordure,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) {
@@ -353,6 +379,7 @@ private fun CaseBouclier(
     point: Dp,
     couleur: androidx.compose.ui.graphics.Color,
     accent: Boolean,
+    probleme: Boolean = false,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -360,8 +387,22 @@ private fun CaseBouclier(
     Column(
         modifier
             .clip(forme)
-            .background(if (accent) Couleurs.Accent.copy(alpha = 0.12f) else Couleurs.Carte)
-            .border(1.dp, if (accent) Couleurs.Accent else Couleurs.Bordure, forme)
+            .background(
+                when {
+                    probleme -> Couleurs.Defavorable.copy(alpha = 0.22f)
+                    accent -> Couleurs.Accent.copy(alpha = 0.12f)
+                    else -> Couleurs.Carte
+                }
+            )
+            .border(
+                if (probleme) 2.dp else 1.dp,
+                when {
+                    probleme -> Couleurs.Defavorable
+                    accent -> Couleurs.Accent
+                    else -> Couleurs.Bordure
+                },
+                forme,
+            )
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

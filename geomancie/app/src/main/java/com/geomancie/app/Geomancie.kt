@@ -53,6 +53,17 @@ object Geomancie {
         return if (r == 0) 16 else r
     }
 
+    /**
+     * « Trouver le problème » : on compte tous les points des 12 premières maisons,
+     * on divise par 12 ; le reste désigne la maison du problème (reste 0 → maison 12).
+     * Retourne (total des points, reste, maison).
+     */
+    fun probleme(maisons: List<Lignes>): Triple<Int, Int, Int> {
+        val total = maisons.take(12).sumOf { it.sum() }
+        val reste = total % 12
+        return Triple(total, reste, if (reste == 0) 12 else reste)
+    }
+
     fun hasard(rnd: kotlin.random.Random = kotlin.random.Random.Default): List<Lignes> =
         List(4) { List(4) { rnd.nextInt(1, 3) } }
 

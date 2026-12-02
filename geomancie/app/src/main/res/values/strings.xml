@@ -120,4 +120,7 @@
     <string name="sacrifices_selon_maison">Sacrifices selon la maison</string>
     <string name="sacrifice_aucun">Aucun sacrifice indiqué pour cette maison.</string>
     <string name="sacrifice_source">Source : « Apprentissage de la géomancie »</string>
+    <string name="probleme_titre">Le problème — maison %d</string>
+    <string name="probleme_calcul">Total des points des maisons 1 à 12 : %1$d ÷ 12, reste %2$d → maison %3$d</string>
+    <string name="probleme_legende">En rouge : la maison du problème</string>
 </resources>

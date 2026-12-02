@@ -16,6 +16,10 @@ data class Lecture(
     val presages: List<Presage>,
     /** Maisons (2..12) où la figure de la maison 1 se répète : parties du corps à surveiller. */
     val sante: List<Int>,
+    /** Maison du problème (1..12), total des points des maisons 1 à 12 et reste de la division par 12. */
+    val probleme: Int,
+    val problemeTotal: Int,
+    val problemeReste: Int,
     /** Numérotation : numero[h-1] = numéro donné à la maison h. */
     val numerotation: List<Int>,
 )
@@ -73,6 +77,7 @@ object Interpretation {
             else -> null
         }
 
-        return Lecture(f, Geomancie.caseClient(maisons), delai, p, sante, Geomancie.numerotation(f))
+        val (total, reste, maisonProbleme) = Geomancie.probleme(maisons)
+        return Lecture(f, Geomancie.caseClient(maisons), delai, p, sante, maisonProbleme, total, reste, Geomancie.numerotation(f))
     }
 }
