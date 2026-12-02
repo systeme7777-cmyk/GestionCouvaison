@@ -3,7 +3,8 @@
         <item name="android:windowBackground">@color/nuit</item>
         <item name="android:statusBarColor">@color/nuit</item>
         <item name="android:navigationBarColor">@color/nuit</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
-    <color name="nuit">#FF0E0B1F</color>
-    <color name="or">#FFE2B65A</color>
+    <color name="nuit">#FFF4E6C8</color>
+    <color name="or">#FF9C4F1E</color>
 </resources>

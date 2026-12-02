@@ -91,10 +91,10 @@ fun EcranLecture(
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Text(
                     consultation.client.ifBlank { stringResource(R.string.anonyme) },
-                    style = MaterialTheme.typography.headlineSmall, color = Couleurs.Sable,
+                    style = MaterialTheme.typography.headlineSmall, color = Couleurs.Texte,
                 )
                 if (consultation.question.isNotBlank()) {
-                    Text("« ${consultation.question} »", style = MaterialTheme.typography.bodyLarge, color = Couleurs.OrPale)
+                    Text("« ${consultation.question} »", style = MaterialTheme.typography.bodyLarge, color = Couleurs.AccentClair)
                 }
                 Text(dateTexte(consultation.date), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
                 Spacer(Modifier.height(12.dp))
@@ -153,7 +153,7 @@ fun EcranLecture(
                         cellule(16, Modifier.fillMaxWidth(), 8.dp, true)()
                     }
                     Column(Modifier.weight(1.4f)) {
-                        Text(stringResource(R.string.le_juge), style = MaterialTheme.typography.labelSmall, color = Couleurs.Or, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+                        Text(stringResource(R.string.le_juge), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
                         cellule(15, Modifier.fillMaxWidth(), 11.dp, true)()
                     }
                 }
@@ -182,7 +182,7 @@ fun EcranLecture(
                     stringResource(R.string.case_label, c.num),
                     "${c.nom} · ${fc.latin}",
                     fc.textes[lecture.caseClient - 1],
-                    Couleurs.Or,
+                    Couleurs.Accent,
                 ) { maisonChoisie = lecture.caseClient }
                 Spacer(Modifier.height(10.dp))
 
@@ -192,16 +192,16 @@ fun EcranLecture(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         lecture.quand?.let { stringResource(it) } ?: stringResource(R.string.quand_aucun),
-                        style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable,
+                        style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte,
                     )
                     Text(
                         stringResource(R.string.jour_favorable, f1.jour, f1.mois),
-                        style = MaterialTheme.typography.bodyMedium, color = Couleurs.OrPale,
+                        style = MaterialTheme.typography.bodyMedium, color = Couleurs.AccentClair,
                     )
                     if (f1.pensee.isNotBlank()) {
                         Spacer(Modifier.height(10.dp))
                         Text(stringResource(R.string.pensees_consultant).uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
-                        Text(f1.pensee, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable)
+                        Text(f1.pensee, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
                     }
                 }
 
@@ -215,7 +215,7 @@ fun EcranLecture(
                                 Spacer(Modifier.width(12.dp))
                                 Column {
                                     Text(stringResource(p.titre).uppercase(), style = MaterialTheme.typography.labelSmall, color = col)
-                                    Text(stringResource(p.texte), style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable)
+                                    Text(stringResource(p.texte), style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
                                 }
                             }
                         }
@@ -231,7 +231,7 @@ fun EcranLecture(
                         )
                         Spacer(Modifier.height(6.dp))
                         lecture.sante.forEach {
-                            Text("•  " + donnees.maison(it).corps + "  (" + stringResource(R.string.maison_n, it) + ")", style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable)
+                            Text("•  " + donnees.maison(it).corps + "  (" + stringResource(R.string.maison_n, it) + ")", style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
                         }
                     }
                 }
@@ -267,13 +267,13 @@ fun EcranLecture(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
                     onClick = { maisonChoisie = h },
                     padding = 14.dp,
-                    bordure = if (k == 1) Couleurs.Or else Couleurs.Bordure,
+                    bordure = if (k == 1) Couleurs.Accent else Couleurs.Bordure,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
-                            Modifier.size(40.dp).clip(CircleShape).background(Couleurs.Or),
+                            Modifier.size(40.dp).clip(CircleShape).background(Couleurs.Accent),
                             contentAlignment = Alignment.Center,
-                        ) { Text("$k", style = MaterialTheme.typography.titleMedium, color = Couleurs.Nuit, fontWeight = FontWeight.Bold) }
+                        ) { Text("$k", style = MaterialTheme.typography.titleMedium, color = Couleurs.SurAccent, fontWeight = FontWeight.Bold) }
                         Spacer(Modifier.width(12.dp))
                         Box(Modifier.width(34.dp), contentAlignment = Alignment.Center) {
                             FigurePoints(f.lignes, point = 5.dp, couleur = col)
@@ -282,9 +282,9 @@ fun EcranLecture(
                         Column(Modifier.weight(1f)) {
                             Text(
                                 (stringResource(R.string.numerotation_ligne, k, h) + " · " + donnees.maison(k).nom).uppercase(),
-                                style = MaterialTheme.typography.labelSmall, color = Couleurs.Or,
+                                style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent,
                             )
-                            Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable)
+                            Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
                             Text(f.textes[k - 1], style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         }
                     }
@@ -310,9 +310,18 @@ fun EcranLecture(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("${m.num} · ${m.nom}".uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Or)
-                        Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable)
+                        Text("${m.num} · ${m.nom}".uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent)
+                        Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
                         Text(f.textes[i], style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        val sac = f.sacrificesMaisons[i]
+                        if (sac.isNotBlank()) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "✦ " + stringResource(R.string.sacrifice) + " : " + sac,
+                                style = MaterialTheme.typography.bodyMedium, color = Couleurs.Accent,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
@@ -325,7 +334,7 @@ fun EcranLecture(
         ModalBottomSheet(
             onDismissRequest = { maisonChoisie = null },
             sheetState = etat,
-            containerColor = Couleurs.Nuit2,
+            containerColor = Couleurs.Surface,
         ) {
             DetailMaison(donnees, h, lecture.figures[h - 1]) {
                 maisonChoisie = null
@@ -351,26 +360,26 @@ private fun CaseBouclier(
     Column(
         modifier
             .clip(forme)
-            .background(if (accent) Couleurs.Or.copy(alpha = 0.12f) else Couleurs.Carte)
-            .border(1.dp, if (accent) Couleurs.Or else Couleurs.Bordure, forme)
+            .background(if (accent) Couleurs.Accent.copy(alpha = 0.12f) else Couleurs.Carte)
+            .border(1.dp, if (accent) Couleurs.Accent else Couleurs.Bordure, forme)
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (numero == null) {
-            Text("$maison", style = MaterialTheme.typography.labelSmall, color = Couleurs.Or, maxLines = 1)
+            Text("$maison", style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent, maxLines = 1)
             Spacer(Modifier.height(6.dp))
         } else {
             Box(
-                Modifier.size(22.dp).clip(CircleShape).background(Couleurs.Or),
+                Modifier.size(22.dp).clip(CircleShape).background(Couleurs.Accent),
                 contentAlignment = Alignment.Center,
-            ) { Text("$numero", style = MaterialTheme.typography.labelSmall, color = Couleurs.Nuit, fontWeight = FontWeight.Bold, maxLines = 1) }
+            ) { Text("$numero", style = MaterialTheme.typography.labelSmall, color = Couleurs.SurAccent, fontWeight = FontWeight.Bold, maxLines = 1) }
             Spacer(Modifier.height(4.dp))
         }
         FigurePoints(lignes, point = point, couleur = couleur)
         if (nom != null) {
             Spacer(Modifier.height(6.dp))
-            Text(nom, style = MaterialTheme.typography.labelSmall, color = Couleurs.Sable, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(nom, style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -380,9 +389,9 @@ private fun CarteVerdict(label: String, titre: String, texte: String, couleur: a
     Carte(Modifier.fillMaxWidth(), onClick = onClick, bordure = couleur.copy(alpha = 0.55f)) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = couleur)
         Spacer(Modifier.height(4.dp))
-        Text(titre, style = MaterialTheme.typography.titleLarge, color = Couleurs.Sable)
+        Text(titre, style = MaterialTheme.typography.titleLarge, color = Couleurs.Texte)
         Spacer(Modifier.height(6.dp))
-        Text(texte, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable.copy(alpha = 0.9f))
+        Text(texte, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte.copy(alpha = 0.9f))
     }
 }
 
@@ -400,8 +409,8 @@ private fun DetailMaison(donnees: Donnees, h: Int, numFigure: Int, onFigure: (In
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.maison_n, m.num).uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Or)
-                Text(m.nom, style = MaterialTheme.typography.headlineSmall, color = Couleurs.Sable)
+                Text(stringResource(R.string.maison_n, m.num).uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent)
+                Text(m.nom, style = MaterialTheme.typography.headlineSmall, color = Couleurs.Texte)
                 Text(m.titre, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
             }
             Box(
@@ -412,17 +421,19 @@ private fun DetailMaison(donnees: Donnees, h: Int, numFigure: Int, onFigure: (In
         Spacer(Modifier.height(16.dp))
         Carte(Modifier.fillMaxWidth(), onClick = { onFigure(f.num) }, bordure = col.copy(alpha = 0.5f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable, modifier = Modifier.weight(1f))
+                Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte, modifier = Modifier.weight(1f))
                 Puce(f.element, col)
             }
             Spacer(Modifier.height(8.dp))
-            Text(f.textes[h - 1], style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable)
+            Text(f.textes[h - 1], style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.voir_fiche), style = MaterialTheme.typography.labelLarge, color = Couleurs.Or)
+            Text(stringResource(R.string.voir_fiche), style = MaterialTheme.typography.labelLarge, color = Couleurs.Accent)
         }
+        TitreSection(stringResource(R.string.sacrifice))
+        CarteSacrifice(f, h)
         if (m.themes.isNotEmpty()) {
             TitreSection(stringResource(R.string.domaines))
-            m.themes.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium, color = Couleurs.Sable, modifier = Modifier.padding(bottom = 4.dp)) }
+            m.themes.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte, modifier = Modifier.padding(bottom = 4.dp)) }
         }
         Spacer(Modifier.height(8.dp))
         Row {
@@ -430,5 +441,24 @@ private fun DetailMaison(donnees: Donnees, h: Int, numFigure: Int, onFigure: (In
             Info(stringResource(R.string.partie_corps), m.corps, Modifier.weight(1f))
         }
         Info(stringResource(R.string.description), m.description)
+    }
+}
+
+/** Sacrifice de la figure [f] lorsqu'elle tombe dans la maison [h]. */
+@Composable
+fun CarteSacrifice(f: com.geomancie.app.Figure, h: Int) {
+    val sac = f.sacrificesMaisons[h - 1]
+    Carte(Modifier.fillMaxWidth(), bordure = Couleurs.Accent.copy(alpha = 0.5f)) {
+        Text(
+            if (sac.isBlank()) stringResource(R.string.sacrifice_aucun) else sac,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (sac.isBlank()) Couleurs.Texte2 else Couleurs.Texte,
+        )
+        if (f.sacrificesIntro.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(f.sacrificesIntro, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.sacrifice_source), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
     }
 }

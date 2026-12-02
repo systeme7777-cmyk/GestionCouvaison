@@ -14,6 +14,8 @@ Application Android de géomancie (l'art du sable), construite à partir du fich
 - **Consultations** : historique enregistré sur le téléphone.
 - **Numérotation** : bouton sur le thème. On numérote à partir de la maison de la première figure
   (la figure de la maison 1 porte le n° n → la maison n reçoit le n° 1, puis on continue en tournant).
+- **Sacrifices selon la maison** : pour chaque figure, le sacrifice selon la maison où elle tombe
+  (d'après « Apprentissage de la géomancie », p. 123-138), avec le jour et les bénéficiaires.
 - **Langues** : français, anglais et arabe (sélecteur sur l'accueil, affichage de droite à gauche en arabe).
 
 ## Structure

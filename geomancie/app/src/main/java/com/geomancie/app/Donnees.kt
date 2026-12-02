@@ -26,6 +26,10 @@ data class Figure(
     val sacrificesMaladies: String,
     val plantes: String,
     val metaux: String,
+    /** Jour, heure et bénéficiaires des sacrifices de la figure. */
+    val sacrificesIntro: String,
+    /** Sacrifice de la figure selon la maison où elle tombe (index 0 = maison 1). */
+    val sacrificesMaisons: List<String>,
     /** Sens de la figure dans chacune des 16 maisons (index 0 = maison I). */
     val textes: List<String>,
 ) {
@@ -99,6 +103,8 @@ class Donnees(val figures: List<Figure>, val maisons: List<Maison>) {
                         sacrifices = o.getString("sacrifices"), arbres = o.getString("arbres"),
                         sacrificesMaladies = o.getString("sacrificesMaladies"),
                         plantes = o.getString("plantes"), metaux = o.getString("metaux"),
+                        sacrificesIntro = o.optString("sacrificesIntro"),
+                        sacrificesMaisons = o.optJSONArray("sacrificesMaisons")?.strings() ?: List(16) { "" },
                         textes = o.getJSONArray("textes").strings(),
                     )
                 }

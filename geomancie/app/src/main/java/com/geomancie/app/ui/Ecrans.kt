@@ -121,7 +121,7 @@ fun EcranAccueil(
             }
         }
         Spacer(Modifier.height(26.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = Couleurs.Or)
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = Couleurs.Accent)
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.accueil_sous_titre),
@@ -149,15 +149,15 @@ private fun CarteMenu(titre: String, sous: String, symbole: String, onClick: () 
     Carte(Modifier.fillMaxWidth(), onClick = onClick, padding = 18.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(48.dp).clip(CircleShape).background(Couleurs.Or.copy(alpha = 0.14f)),
+                Modifier.size(48.dp).clip(CircleShape).background(Couleurs.Accent.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
-            ) { Text(symbole, color = Couleurs.Or, style = MaterialTheme.typography.titleLarge) }
+            ) { Text(symbole, color = Couleurs.Accent, style = MaterialTheme.typography.titleLarge) }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(titre, style = MaterialTheme.typography.titleLarge, color = Couleurs.Sable)
+                Text(titre, style = MaterialTheme.typography.titleLarge, color = Couleurs.Texte)
                 Text(sous, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
             }
-            Text(chevron(), style = MaterialTheme.typography.headlineSmall, color = Couleurs.Or)
+            Text(chevron(), style = MaterialTheme.typography.headlineSmall, color = Couleurs.Accent)
         }
     }
 }
@@ -248,13 +248,13 @@ private fun ChampTexte(valeur: String, onChange: (String) -> Unit, label: String
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Couleurs.Or,
+            focusedBorderColor = Couleurs.Accent,
             unfocusedBorderColor = Couleurs.Bordure,
-            focusedLabelColor = Couleurs.Or,
+            focusedLabelColor = Couleurs.Accent,
             unfocusedLabelColor = Couleurs.Texte2,
-            cursorColor = Couleurs.Or,
-            focusedTextColor = Couleurs.Sable,
-            unfocusedTextColor = Couleurs.Sable,
+            cursorColor = Couleurs.Accent,
+            focusedTextColor = Couleurs.Texte,
+            unfocusedTextColor = Couleurs.Texte,
         ),
     )
 }
@@ -274,7 +274,7 @@ private fun MereEditable(numero: Int, lignes: List<Int>, modifier: Modifier, onT
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.height(ENTETE_MERE), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("$numero", style = MaterialTheme.typography.titleMedium, color = Couleurs.Or)
+            Text("$numero", style = MaterialTheme.typography.titleMedium, color = Couleurs.Accent)
             Text(stringResource(R.string.mere), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
         }
         Spacer(Modifier.height(6.dp))
@@ -288,7 +288,7 @@ private fun MereEditable(numero: Int, lignes: List<Int>, modifier: Modifier, onT
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     repeat(n) {
-                        Box(Modifier.size(13.dp).clip(CircleShape).background(Couleurs.Or))
+                        Box(Modifier.size(13.dp).clip(CircleShape).background(Couleurs.Accent))
                     }
                 }
             }
@@ -297,7 +297,7 @@ private fun MereEditable(numero: Int, lignes: List<Int>, modifier: Modifier, onT
         Text(
             Donnees.figureLatinSiDispo(lignes),
             style = MaterialTheme.typography.labelSmall,
-            color = Couleurs.Sable,
+            color = Couleurs.Texte,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -335,18 +335,24 @@ private fun CarteFigure(f: Figure, onClick: () -> Unit) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.6f), contentAlignment = Alignment.Center) {
             FigurePoints(f.lignes, point = 11.dp, couleur = c)
         }
-        Text(f.latin, style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(f.nom, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Or)
+        Text(f.latin, style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(f.nom, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Accent)
     }
 }
 
 @Composable
-fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
+fun EcranFigure(
+    donnees: Donnees,
+    num: Int,
+    onRetour: () -> Unit,
+    etatListe: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
+) {
     val f = donnees.figure(num)
     val c = Couleurs.element(f.elementCode)
     var maisonOuverte by remember { mutableIntStateOf(-1) }
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = etatListe,
         contentPadding = PaddingValues(bottom = 40.dp),
     ) {
         item { BarreHaut("${f.num}. ${f.latin}", onRetour) }
@@ -361,8 +367,8 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) { FigurePoints(f.lignes, point = 16.dp, couleur = c) }
                 Spacer(Modifier.height(16.dp))
-                Text(f.latin, style = MaterialTheme.typography.headlineSmall, color = Couleurs.Sable)
-                Text(f.nom, style = MaterialTheme.typography.titleLarge, color = Couleurs.Or)
+                Text(f.latin, style = MaterialTheme.typography.headlineSmall, color = Couleurs.Texte)
+                Text(f.nom, style = MaterialTheme.typography.titleLarge, color = Couleurs.Accent)
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Puce(f.element, c)
@@ -374,14 +380,14 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
             Column(Modifier.padding(horizontal = 18.dp)) {
                 TitreSection(stringResource(R.string.section_signification))
                 Carte(Modifier.fillMaxWidth()) {
-                    Text(f.sens, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable)
+                    Text(f.sens, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
                     if (f.temperament.isNotBlank()) {
                         Spacer(Modifier.height(10.dp))
                         Text(f.temperament, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2, fontWeight = FontWeight.Medium)
                     }
                     if (f.pensee.isNotBlank()) {
                         Spacer(Modifier.height(10.dp))
-                        Text(stringResource(R.string.pensees, f.pensee), style = MaterialTheme.typography.bodyMedium, color = Couleurs.OrPale)
+                        Text(stringResource(R.string.pensees, f.pensee), style = MaterialTheme.typography.bodyMedium, color = Couleurs.AccentClair)
                     }
                 }
                 TitreSection(stringResource(R.string.section_correspondances))
@@ -404,6 +410,27 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
                     Info(stringResource(R.string.arbres), f.arbres)
                     Info(stringResource(R.string.sacrifices_maladies), f.sacrificesMaladies)
                 }
+                TitreSection(stringResource(R.string.sacrifices_selon_maison))
+                Carte(Modifier.fillMaxWidth()) {
+                    if (f.sacrificesIntro.isNotBlank()) {
+                        Text(f.sacrificesIntro, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    f.sacrificesMaisons.forEachIndexed { i, sac ->
+                        if (sac.isNotBlank()) {
+                            Row(Modifier.padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
+                                Box(
+                                    Modifier.size(26.dp).clip(CircleShape).background(Couleurs.Accent.copy(alpha = 0.14f)),
+                                    contentAlignment = Alignment.Center,
+                                ) { Text("${i + 1}", style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent, fontWeight = FontWeight.Bold) }
+                                Spacer(Modifier.width(10.dp))
+                                Text(sac, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte, modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.sacrifice_source), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
+                }
                 TitreSection(stringResource(R.string.section_dans_maisons))
             }
         }
@@ -416,13 +443,13 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
                 padding = 14.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${m.num}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Or, modifier = Modifier.width(40.dp))
-                    Text(m.nom, style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable, modifier = Modifier.weight(1f))
-                    Text(if (ouverte) "−" else "+", color = Couleurs.Or, style = MaterialTheme.typography.titleLarge)
+                    Text("${m.num}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Accent, modifier = Modifier.width(40.dp))
+                    Text(m.nom, style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte, modifier = Modifier.weight(1f))
+                    Text(if (ouverte) "−" else "+", color = Couleurs.Accent, style = MaterialTheme.typography.titleLarge)
                 }
                 if (ouverte) {
                     Spacer(Modifier.height(8.dp))
-                    Text(f.textes[i], style = MaterialTheme.typography.bodyMedium, color = Couleurs.Sable)
+                    Text(f.textes[i], style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte)
                 }
             }
         }
@@ -464,13 +491,13 @@ fun EcranHistorique(
                             FigurePoints(juge, point = 7.dp)
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(c.client.ifBlank { stringResource(R.string.anonyme) }, style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable)
+                                Text(c.client.ifBlank { stringResource(R.string.anonyme) }, style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
                                 if (c.question.isNotBlank()) {
                                     Text(c.question, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                                 Text(
                                     dateTexte(c.date) + " · " + stringResource(R.string.juge_court, donnees.figure(Geomancie.numero(juge)).latin),
-                                    style = MaterialTheme.typography.labelSmall, color = Couleurs.Or,
+                                    style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent,
                                 )
                             }
                             IconButton(onClick = { aSupprimer = c }) {
@@ -489,7 +516,7 @@ fun EcranHistorique(
             text = { Text(stringResource(R.string.supprimer_texte, c.client.ifBlank { stringResource(R.string.ce_consultant) })) },
             confirmButton = { TextButton(onClick = { onSupprimer(c); aSupprimer = null }) { Text(stringResource(R.string.supprimer)) } },
             dismissButton = { TextButton(onClick = { aSupprimer = null }) { Text(stringResource(R.string.annuler)) } },
-            containerColor = Couleurs.Nuit2,
+            containerColor = Couleurs.Surface,
         )
     }
 }
@@ -511,10 +538,10 @@ private fun SelecteurLangue(langue: String, onLangue: (String) -> Unit) {
             Text(
                 nom,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (actif) Couleurs.Nuit else Couleurs.Texte2,
+                color = if (actif) Couleurs.SurAccent else Couleurs.Texte2,
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (actif) Couleurs.Or else androidx.compose.ui.graphics.Color.Transparent)
+                    .background(if (actif) Couleurs.Accent else androidx.compose.ui.graphics.Color.Transparent)
                     .clickable { if (!actif) onLangue(code) }
                     .padding(horizontal = 14.dp, vertical = 7.dp),
             )

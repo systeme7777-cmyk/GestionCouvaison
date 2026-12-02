@@ -23,7 +23,7 @@ class Captures {
     @Test fun figure() = shot("figure") { EcranFigure(Donnees.get(paparazzi.context), 12, {}) }
     @Test fun synthese() = shot("synthese") {
         EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false,
-            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(3)) {}
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(2, 2300)) {}
     }
     @Test fun maisons() = shot("maisons") {
         EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false,
@@ -35,6 +35,9 @@ class Captures {
     @Test fun numerotationListe() = shot("numerotation_liste") {
         EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, numerotationInitiale = true,
             etatListe = androidx.compose.foundation.lazy.rememberLazyListState(4)) {}
+    }
+    @Test fun figureSacrifices() = shot("figure_sacrifices") {
+        EcranFigure(Donnees.get(paparazzi.context), 1, {}, etatListe = androidx.compose.foundation.lazy.rememberLazyListState(2, 2300))
     }
     @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false) {} }
     @Test fun historique() = shot("historique") {
@@ -77,7 +80,7 @@ class CapturesAnglais {
 
     @Test fun synthese() = shot("synthese") {
         EcranLecture(Donnees.get(paparazzi.context), consultTest, {}, animer = false,
-            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(3)) {}
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(2, 2300)) {}
     }
     @Test fun tirage() = shot("tirage") { EcranTirage({}) { _, _, _ -> } }
 }

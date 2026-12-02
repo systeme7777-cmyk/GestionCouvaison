@@ -2,7 +2,7 @@ package com.geomancie.app.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -12,34 +12,38 @@ import androidx.compose.ui.unit.sp
 import com.geomancie.app.Ton
 
 object Couleurs {
-    val Nuit = Color(0xFF0E0B1F)
-    val Nuit2 = Color(0xFF1B1438)
-    val Indigo = Color(0xFF2A1E55)
-    val Or = Color(0xFFE2B65A)
-    val OrPale = Color(0xFFF3D99A)
-    val Sable = Color(0xFFF3E3C3)
-    val Texte2 = Color(0xFFB9AFCF)
-    val Carte = Color(0x14FFFFFF)
-    val Bordure = Color(0x33E2B65A)
-    val Feu = Color(0xFFEE7652)
-    val Air = Color(0xFF8EC5F0)
-    val Eau = Color(0xFF4FC1B0)
-    val Terre = Color(0xFFCB9B5E)
-    val Favorable = Color(0xFF7BD8A0)
-    val Defavorable = Color(0xFFEF8A8A)
+    // Palette « sable du désert »
+    val SableClair = Color(0xFFF4E6C8)
+    val SableMoyen = Color(0xFFE6CB98)
+    val SableFonce = Color(0xFFD2AE72)
+    val Grain = Color(0xFF8A6238)
+    val Surface = Color(0xFFF8EEDA)
+    val Accent = Color(0xFF9C4F1E)       // terre cuite
+    val AccentClair = Color(0xFFC98A45)
+    val SurAccent = Color(0xFFFFF7E8)
+    val Texte = Color(0xFF3A2614)        // brun profond
+    val Texte2 = Color(0xFF7A5C3A)
+    val Carte = Color(0x66FFFFFF)
+    val Bordure = Color(0x557A5230)
+    val Feu = Color(0xFFC0441C)
+    val Air = Color(0xFF2E6C9A)
+    val Eau = Color(0xFF17786E)
+    val Terre = Color(0xFF6E4A22)
+    val Favorable = Color(0xFF2E7D4F)
+    val Defavorable = Color(0xFFB3261E)
 
     fun element(e: String): Color = when (e.uppercase().trim()) {
         "FEU" -> Feu
         "AIR" -> Air
         "EAU" -> Eau
         "TERRE" -> Terre
-        else -> Or
+        else -> Accent
     }
 
     fun ton(t: Ton) = when (t) {
         Ton.FAVORABLE -> Favorable
         Ton.DEFAVORABLE -> Defavorable
-        Ton.NEUTRE -> Or
+        Ton.NEUTRE -> Accent
     }
 }
 
@@ -59,15 +63,15 @@ private val typo = Typography(
 @Composable
 fun GeomancieTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = Couleurs.Or,
-            onPrimary = Couleurs.Nuit,
-            secondary = Couleurs.Sable,
-            background = Couleurs.Nuit,
-            onBackground = Couleurs.Sable,
-            surface = Couleurs.Nuit2,
-            onSurface = Couleurs.Sable,
-            surfaceVariant = Couleurs.Indigo,
+        colorScheme = lightColorScheme(
+            primary = Couleurs.Accent,
+            onPrimary = Couleurs.SurAccent,
+            secondary = Couleurs.AccentClair,
+            background = Couleurs.SableClair,
+            onBackground = Couleurs.Texte,
+            surface = Couleurs.Surface,
+            onSurface = Couleurs.Texte,
+            surfaceVariant = Couleurs.SableMoyen,
             onSurfaceVariant = Couleurs.Texte2,
             outline = Couleurs.Bordure,
         ),

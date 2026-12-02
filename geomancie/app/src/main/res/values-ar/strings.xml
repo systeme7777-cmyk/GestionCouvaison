@@ -116,4 +116,8 @@
     <string name="p_rdv">موعدك سيُحترم.</string>
     <string name="p_francs">معك 700 أو 200 أو 0 فرنك.</string>
     <string name="p_argent">تلقيت مالًا في طريقك إلى هنا، أو أخذت دينًا.</string>
+    <string name="sacrifice">الصدقة</string>
+    <string name="sacrifices_selon_maison">الصدقات حسب البيت</string>
+    <string name="sacrifice_aucun">لا توجد صدقة مذكورة لهذا البيت.</string>
+    <string name="sacrifice_source">المصدر: «تعلم علم الرمل»</string>
 </resources>

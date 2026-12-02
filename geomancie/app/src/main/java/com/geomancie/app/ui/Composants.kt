@@ -43,24 +43,39 @@ import com.geomancie.app.R
 import com.geomancie.app.Lignes
 import kotlin.random.Random
 
-/** Fond de nuit étoilée. */
+/** Fond couleur sable, avec un grain et de légères ondulations comme une dune. */
 @Composable
 fun FondEtoile(content: @Composable BoxScope.() -> Unit) {
-    val etoiles = remember {
+    val grains = remember {
         val r = Random(7)
-        List(90) { Triple(r.nextFloat(), r.nextFloat(), r.nextFloat()) }
+        List(900) { Triple(r.nextFloat(), r.nextFloat(), r.nextFloat()) }
     }
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Couleurs.Indigo, Couleurs.Nuit2, Couleurs.Nuit)))
+            .background(Brush.verticalGradient(listOf(Couleurs.SableClair, Couleurs.SableMoyen, Couleurs.SableFonce)))
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            etoiles.forEach { (x, y, s) ->
+            // ondulations du vent sur le sable
+            for (k in 0 until 9) {
+                val y0 = size.height * (0.08f + k * 0.11f)
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0f, y0)
+                    var x = 0f
+                    val pas = size.width / 4f
+                    while (x < size.width) {
+                        quadraticTo(x + pas / 2f, y0 + (if (((x / pas).toInt() + k) % 2 == 0) -14f else 14f), x + pas, y0)
+                        x += pas
+                    }
+                }
+                drawPath(path, Couleurs.Grain.copy(alpha = 0.07f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()))
+            }
+            // grains de sable
+            grains.forEach { (x, y, s) ->
                 drawCircle(
-                    color = Couleurs.Sable.copy(alpha = 0.12f + s * 0.35f),
-                    radius = 0.6.dp.toPx() + s * 1.2.dp.toPx(),
-                    center = Offset(x * size.width, y * size.height * 0.75f),
+                    color = (if (s > 0.5f) Couleurs.Grain else Color.White).copy(alpha = 0.10f + s * 0.18f),
+                    radius = 0.4.dp.toPx() + s * 0.9.dp.toPx(),
+                    center = Offset(x * size.width, y * size.height),
                 )
             }
         }
@@ -74,7 +89,7 @@ fun FigurePoints(
     lignes: Lignes,
     modifier: Modifier = Modifier,
     point: Dp = 8.dp,
-    couleur: Color = Couleurs.Or,
+    couleur: Color = Couleurs.Accent,
     espace: Dp = point * 0.9f,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(espace * 0.8f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -85,7 +100,7 @@ fun FigurePoints(
                         Modifier
                             .size(point)
                             .clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(Couleurs.OrPale, couleur)))
+                            .background(Brush.radialGradient(listOf(Couleurs.AccentClair, couleur)))
                     )
                 }
             }
@@ -106,7 +121,7 @@ fun Carte(
     Column(
         modifier
             .clip(forme)
-            .background(Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF))))
+            .background(Brush.verticalGradient(listOf(Color(0x8CFFFBF2), Color(0x4DFFFBF2))))
             .border(1.dp, bordure, forme)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
@@ -131,9 +146,9 @@ fun Puce(texte: String, couleur: Color) {
 @Composable
 fun TitreSection(texte: String, modifier: Modifier = Modifier) {
     Row(modifier.padding(top = 22.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(6.dp).clip(CircleShape).background(Couleurs.Or))
+        Box(Modifier.size(6.dp).clip(CircleShape).background(Couleurs.Accent))
         Spacer(Modifier.width(10.dp))
-        Text(texte, style = MaterialTheme.typography.titleLarge, color = Couleurs.Or)
+        Text(texte, style = MaterialTheme.typography.titleLarge, color = Couleurs.Accent)
         Spacer(Modifier.width(12.dp))
         Box(
             Modifier
@@ -154,12 +169,12 @@ fun BarreHaut(titre: String, onRetour: () -> Unit, actions: @Composable () -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onRetour) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.retour), tint = Couleurs.Or)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.retour), tint = Couleurs.Accent)
         }
         Text(
             titre,
             style = MaterialTheme.typography.titleLarge,
-            color = Couleurs.Sable,
+            color = Couleurs.Texte,
             modifier = Modifier.weight(1f),
         )
         actions()
@@ -172,7 +187,7 @@ fun Info(label: String, valeur: String, modifier: Modifier = Modifier) {
     Column(modifier.padding(vertical = 6.dp)) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
         Spacer(Modifier.height(2.dp))
-        Text(valeur, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable)
+        Text(valeur, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
     }
 }
 
@@ -183,8 +198,8 @@ fun BoutonOr(texte: String, modifier: Modifier = Modifier, plein: Boolean = true
         modifier
             .clip(forme)
             .then(
-                if (plein) Modifier.background(Brush.horizontalGradient(listOf(Couleurs.OrPale, Couleurs.Or)))
-                else Modifier.border(1.5.dp, Couleurs.Or, forme)
+                if (plein) Modifier.background(Brush.horizontalGradient(listOf(Couleurs.AccentClair, Couleurs.Accent)))
+                else Modifier.border(1.5.dp, Couleurs.Accent, forme)
             )
             .clickable(onClick = onClick)
             .padding(vertical = 15.dp, horizontal = 18.dp),
@@ -194,7 +209,7 @@ fun BoutonOr(texte: String, modifier: Modifier = Modifier, plein: Boolean = true
             texte,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = if (plein) Couleurs.Nuit else Couleurs.Or,
+            color = if (plein) Couleurs.SurAccent else Couleurs.Accent,
             textAlign = TextAlign.Center,
         )
     }

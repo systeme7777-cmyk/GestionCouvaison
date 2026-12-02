@@ -116,4 +116,8 @@
     <string name="p_rdv">Your appointment will be kept.</string>
     <string name="p_francs">You have 700, 200 or 0 francs on you.</string>
     <string name="p_argent">You received money on your way here, or you took on a debt.</string>
+    <string name="sacrifice">Offering</string>
+    <string name="sacrifices_selon_maison">Offerings by house</string>
+    <string name="sacrifice_aucun">No offering given for this house.</string>
+    <string name="sacrifice_source">Source: « Apprentissage de la géomancie »</string>
 </resources>

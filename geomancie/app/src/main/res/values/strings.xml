@@ -116,4 +116,8 @@
     <string name="p_rdv">Votre rendez-vous est respecté.</string>
     <string name="p_francs">Vous avez 700, 200 ou 0 francs sur vous.</string>
     <string name="p_argent">Vous avez reçu de l\'argent en venant, ou vous avez pris une dette.</string>
+    <string name="sacrifice">Sacrifice</string>
+    <string name="sacrifices_selon_maison">Sacrifices selon la maison</string>
+    <string name="sacrifice_aucun">Aucun sacrifice indiqué pour cette maison.</string>
+    <string name="sacrifice_source">Source : « Apprentissage de la géomancie »</string>
 </resources>
