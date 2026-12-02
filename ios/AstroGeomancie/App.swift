@@ -17,7 +17,9 @@ struct AstroGeomancieApp: App {
     @StateObject private var langue = Langue()
     @StateObject private var historique = Historique()
     @StateObject private var routeur = Routeur()
-    @State private var active = Activation.estActive
+    /// Mode démonstration (uniquement via argument de lancement du simulateur, pour les captures).
+    private let demoEcran = UserDefaults.standard.string(forKey: "demoEcran")
+    @State private var active = Activation.estActive || UserDefaults.standard.string(forKey: "demoEcran") != nil
 
     var body: some Scene {
         WindowGroup {
@@ -44,6 +46,7 @@ struct AstroGeomancieApp: App {
                             }
                             .toolbar(.hidden, for: .navigationBar)
                     }
+                    .onAppear { ouvrirDemo() }
                 }
             }
             .environmentObject(langue)
@@ -53,6 +56,21 @@ struct AstroGeomancieApp: App {
             .environment(\.locale, langue.locale)
             .preferredColorScheme(.light)
             .tint(C.accent)
+        }
+    }
+}
+
+extension AstroGeomancieApp {
+    private func ouvrirDemo() {
+        guard let e = demoEcran, routeur.chemin.isEmpty else { return }
+        let c = Consultation(id: 1, date: Date(), client: "Mamadou Keita", question: "Mon projet de commerce va-t-il réussir ?",
+                             meres: [[2, 2, 2, 1], [2, 1, 2, 2], [2, 1, 1, 1], [1, 2, 2, 2]])
+        switch e {
+        case "lecture": routeur.aller(.lecture(c))
+        case "astres": routeur.aller(.astres)
+        case "figure": routeur.aller(.figure(10))
+        case "tirage": routeur.aller(.tirage)
+        default: break
         }
     }
 }

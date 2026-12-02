@@ -38,10 +38,22 @@ jobs:
           DEV=$(xcrun simctl list devices available | grep -m1 -E "iPhone 1[5-7]( Pro)? \(" | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
           xcrun simctl boot "$DEV"
           xcrun simctl install "$DEV" "$APP"
-          xcrun simctl launch "$DEV" com.gigabytesansar.astrogeomancie
-          sleep 8
           mkdir -p captures
-          xcrun simctl io "$DEV" screenshot captures/activation.png
+          capture() {
+            xcrun simctl terminate "$DEV" com.gigabytesansar.astrogeomancie || true
+            xcrun simctl launch "$DEV" com.gigabytesansar.astrogeomancie "$@"
+            sleep 7
+            xcrun simctl io "$DEV" screenshot "captures/$NOM.png"
+            sips -Z 900 "captures/$NOM.png" --out "captures/$NOM-p.png" >/dev/null
+            sips -s format jpeg -s formatOptions 70 "captures/$NOM-p.png" --out "captures/$NOM.jpg" >/dev/null
+            echo "=====DEBUT $NOM====="; base64 -i "captures/$NOM.jpg" | tr -d '\n'; echo; echo "=====FIN $NOM====="
+          }
+          NOM=activation capture -langue fr
+          NOM=accueil capture -langue fr -demoEcran accueil
+          NOM=lecture capture -langue fr -demoEcran lecture
+          NOM=astres capture -langue fr -demoEcran astres
+          NOM=figure capture -langue fr -demoEcran figure
+          NOM=arabe capture -langue ar -demoEcran lecture
 
       - name: Archiver le projet Xcode généré et les captures
         uses: actions/upload-artifact@v4
