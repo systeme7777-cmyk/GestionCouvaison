@@ -84,7 +84,9 @@ struct TitreSection: View {
         HStack(spacing: 10) {
             Circle().fill(C.accent).frame(width: 6, height: 6)
             Text(texte).font(Police.serif(21, .semibold)).foregroundColor(C.accent)
-            Rectangle().fill(LinearGradient(colors: [C.bordure, .clear], startPoint: .leading, endPoint: .trailing)).frame(height: 1)
+                .fixedSize(horizontal: false, vertical: true).layoutPriority(1)
+            Rectangle().fill(LinearGradient(colors: [C.bordure, .clear], startPoint: .leading, endPoint: .trailing))
+                .frame(minWidth: 0, maxWidth: .infinity).frame(height: 1)
         }
         .padding(.top, 22).padding(.bottom, 10)
     }

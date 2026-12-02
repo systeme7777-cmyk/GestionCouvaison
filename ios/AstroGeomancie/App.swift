@@ -30,6 +30,7 @@ struct AstroGeomancieApp: App {
                 } else {
                     NavigationStack(path: $routeur.chemin) {
                         AccueilView()
+                            .background(FondSable())
                             .navigationDestination(for: Route.self) { r in
                                 Group {
                                     switch r {
