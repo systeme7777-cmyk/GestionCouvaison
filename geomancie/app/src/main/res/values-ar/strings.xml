@@ -200,4 +200,24 @@
     <string name="act_deja">هذا الرمز استُعمل من قبل على هاتف آخر.</string>
     <string name="act_reseau">تعذر الاتصال بالخادم. تحقق من الإنترنت وأعد المحاولة.</string>
     <string name="act_attente">جارٍ التحقق…</string>
+    <string name="verrou_titre">النسخة الكاملة</string>
+    <string name="verrou_texte">هذا الجزء من النسخة الكاملة. أرسل رمز هاتفك عبر واتساب: بعد الدفع نقوم بتفعيل تطبيقك.</string>
+    <string name="verrou_code">رمز هاتفك</string>
+    <string name="verrou_whatsapp">التفعيل عبر واتساب</string>
+    <string name="verrou_verifier">دفعت: تحقق من التفعيل</string>
+    <string name="verrou_pas_encore">لم يتم التفعيل بعد. أعد المحاولة بعد تأكيدنا.</string>
+    <string name="verrou_reseau">لا يوجد اتصال. تحقق من الإنترنت وأعد المحاولة.</string>
+    <string name="verrou_message">مرحبًا، أريد تفعيل ASTRO GEOMANCIE. رمز هاتفي: %s</string>
+    <string name="verrou_code_achat">لدي رمز تفعيل</string>
+    <string name="debloquer">فتح</string>
+    <string name="maison_verrouillee">التفسير متاح في النسخة الكاملة</string>
+    <string name="gratuit_info">النسخة المجانية: الضربة وتفسير البيوت 1 و2 و3.</string>
+    <string name="admin_titre">الإدارة</string>
+    <string name="admin_mdp">كلمة سر المدير</string>
+    <string name="admin_code">رمز هاتف الزبون (XXXX-XXXX)</string>
+    <string name="admin_activer">تفعيل هذا الهاتف</string>
+    <string name="admin_ok">تم تفعيل الهاتف %s.</string>
+    <string name="admin_refuse">كلمة السر غير صحيحة.</string>
+    <string name="admin_code_invalide">رمز غير صالح (الصيغة XXXX-XXXX).</string>
+    <string name="admin_mon_code">رمز هذا الهاتف: %s</string>
 </resources>

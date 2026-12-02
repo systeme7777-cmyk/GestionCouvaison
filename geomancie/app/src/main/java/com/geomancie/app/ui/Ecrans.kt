@@ -60,6 +60,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -88,6 +90,8 @@ fun EcranAccueil(
     onHistorique: () -> Unit,
     onFigures: () -> Unit,
     onAstres: () -> Unit = {},
+    premium: Boolean = true,
+    onAdmin: () -> Unit = {},
 ) {
     var n by remember { mutableIntStateOf(1) }
     LaunchedEffect(Unit) {
@@ -125,6 +129,7 @@ fun EcranAccueil(
         Spacer(Modifier.height(26.dp))
         Text(
             stringResource(R.string.app_name),
+            modifier = Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { onAdmin() }) },
             style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp, letterSpacing = 2.sp),
             color = Couleurs.Accent,
             maxLines = 1,
@@ -143,13 +148,14 @@ fun EcranAccueil(
         Spacer(Modifier.height(14.dp))
         CarteMenu(
             stringResource(R.string.menu_consultations),
-            if (nbConsultations == 0) stringResource(R.string.consultations_aucune) else stringResource(R.string.consultations_nb, nbConsultations),
+            if (!premium) "🔒  " + stringResource(R.string.verrou_titre)
+            else if (nbConsultations == 0) stringResource(R.string.consultations_aucune) else stringResource(R.string.consultations_nb, nbConsultations),
             "☾", onHistorique,
         )
         Spacer(Modifier.height(14.dp))
-        CarteMenu(stringResource(R.string.menu_figures), stringResource(R.string.menu_figures_sous), "◈", onFigures)
+        CarteMenu(stringResource(R.string.menu_figures), if (premium) stringResource(R.string.menu_figures_sous) else "🔒  " + stringResource(R.string.verrou_titre), "◈", onFigures)
         Spacer(Modifier.height(14.dp))
-        CarteMenu(stringResource(R.string.menu_astres), stringResource(R.string.menu_astres_sous), "☉", onAstres)
+        CarteMenu(stringResource(R.string.menu_astres), if (premium) stringResource(R.string.menu_astres_sous) else "🔒  " + stringResource(R.string.verrou_titre), "☉", onAstres)
         Spacer(Modifier.height(30.dp))
     }
 }

@@ -210,4 +210,24 @@
     <string name="act_deja">Ce code a déjà été utilisé sur un autre téléphone.</string>
     <string name="act_reseau">Pas de connexion au serveur. Vérifiez Internet et réessayez.</string>
     <string name="act_attente">Vérification…</string>
+    <string name="verrou_titre">Version complète</string>
+    <string name="verrou_texte">Cette partie fait partie de la version complète. Envoyez le code de votre téléphone par WhatsApp : après votre paiement, nous activons votre application.</string>
+    <string name="verrou_code">Code de votre téléphone</string>
+    <string name="verrou_whatsapp">Activer par WhatsApp</string>
+    <string name="verrou_verifier">J\'ai payé : vérifier l\'activation</string>
+    <string name="verrou_pas_encore">Pas encore activé. Réessayez après notre confirmation.</string>
+    <string name="verrou_reseau">Pas de connexion. Vérifiez Internet et réessayez.</string>
+    <string name="verrou_message">Bonjour, je veux activer ASTRO GEOMANCIE. Code de mon téléphone : %s</string>
+    <string name="verrou_code_achat">J\'ai un code d\'activation</string>
+    <string name="debloquer">Débloquer</string>
+    <string name="maison_verrouillee">Interprétation réservée à la version complète</string>
+    <string name="gratuit_info">Version gratuite : le tirage et l\'interprétation des maisons 1, 2 et 3.</string>
+    <string name="admin_titre">Administration</string>
+    <string name="admin_mdp">Mot de passe administrateur</string>
+    <string name="admin_code">Code du téléphone du client (XXXX-XXXX)</string>
+    <string name="admin_activer">Activer ce téléphone</string>
+    <string name="admin_ok">Téléphone %s activé.</string>
+    <string name="admin_refuse">Mot de passe incorrect.</string>
+    <string name="admin_code_invalide">Code invalide (format XXXX-XXXX).</string>
+    <string name="admin_mon_code">Code de ce téléphone : %s</string>
 </resources>

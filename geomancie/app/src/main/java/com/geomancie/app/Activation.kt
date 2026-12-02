@@ -29,6 +29,39 @@ object Activation {
     fun appareil(c: Context): String =
         Settings.Secure.getString(c.contentResolver, Settings.Secure.ANDROID_ID) ?: "inconnu"
 
+    private const val URL_BASE = "https://brjygurugytgfbhioxkw.supabase.co/rest/v1/rpc/"
+    const val WHATSAPP = "221786870707"
+
+    /** Code court du téléphone (ex. 7F3K-92QA), affiché au client et envoyé par WhatsApp. */
+    fun codeAppareil(c: Context): String {
+        val alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        val h = java.security.MessageDigest.getInstance("SHA-256").digest(("astro-geomancie:" + appareil(c)).toByteArray())
+        val s = (0 until 8).map { alphabet[(h[it].toInt() and 0xFF) % alphabet.length] }.joinToString("")
+        return s.substring(0, 4) + "-" + s.substring(4)
+    }
+
+    private fun appel(fonction: String, corps: JSONObject): String? = try {
+        val conn = (URL(URL_BASE + fonction).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; connectTimeout = 15000; readTimeout = 15000; doOutput = true
+            setRequestProperty("apikey", CLE); setRequestProperty("Content-Type", "application/json")
+        }
+        conn.outputStream.use { it.write(corps.toString().toByteArray(Charsets.UTF_8)) }
+        if (conn.responseCode in 200..299) conn.inputStream.bufferedReader().use { it.readText() }.trim().trim('"') else null
+    } catch (e: Exception) { null }
+
+    /** Demande au serveur si ce téléphone a été activé. null = pas de réseau. */
+    suspend fun statut(c: Context): Boolean? = withContext(Dispatchers.IO) {
+        val r = appel("astro_statut", JSONObject().put("p_code", codeAppareil(c)).put("p_appareil", appareil(c))) ?: return@withContext null
+        val actif = r == "true"
+        if (actif) prefs(c).edit().putBoolean("active", true).apply()
+        actif
+    }
+
+    /** Activation d'un téléphone client par l'administrateur. Retourne "ok", "refuse", "code_invalide" ou null (réseau). */
+    suspend fun adminActiver(code: String, motDePasse: String): String? = withContext(Dispatchers.IO) {
+        appel("astro_admin_activer", JSONObject().put("p_code", code.trim().uppercase()).put("p_secret", motDePasse))
+    }
+
     suspend fun activer(c: Context, code: String): Resultat = withContext(Dispatchers.IO) {
         try {
             val conn = (URL(URL_RPC).openConnection() as HttpURLConnection).apply {

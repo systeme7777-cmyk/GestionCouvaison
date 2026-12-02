@@ -59,6 +59,17 @@ class Captures {
         EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, saklaInitiale = listOf(3, 5, 11, 15)) {}
     }
     @Test fun activation() = shot("activation") { EcranActivation {} }
+    @Test fun gratuitAccueil() = shot("gratuit_accueil") { EcranAccueil(0, "fr", {}, {}, {}, {}, premium = false) }
+    @Test fun gratuitLecture() = shot("gratuit_lecture") {
+        EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, premium = false,
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(3)) {}
+    }
+    @Test fun gratuitMaisons() = shot("gratuit_maisons") {
+        EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, premium = false,
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(4)) {}
+    }
+    @Test fun verrou() = shot("verrou") { EcranVerrou({}) {} }
+    @Test fun admin() = shot("admin") { EcranAdmin {} }
     @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false) {} }
     @Test fun historique() = shot("historique") {
         EcranHistorique(listOf(consult, consult.copy(id = 2, client = "Awa Diallo", question = "Mariage")), Donnees.get(paparazzi.context), {}, {}, {})

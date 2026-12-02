@@ -200,4 +200,24 @@
     <string name="act_deja">This code has already been used on another phone.</string>
     <string name="act_reseau">Cannot reach the server. Check your Internet connection and try again.</string>
     <string name="act_attente">Checking…</string>
+    <string name="verrou_titre">Full version</string>
+    <string name="verrou_texte">This part belongs to the full version. Send your phone code by WhatsApp: after your payment, we activate your app.</string>
+    <string name="verrou_code">Your phone code</string>
+    <string name="verrou_whatsapp">Activate via WhatsApp</string>
+    <string name="verrou_verifier">I have paid: check activation</string>
+    <string name="verrou_pas_encore">Not activated yet. Try again after our confirmation.</string>
+    <string name="verrou_reseau">No connection. Check the Internet and try again.</string>
+    <string name="verrou_message">Hello, I want to activate ASTRO GEOMANCIE. My phone code: %s</string>
+    <string name="verrou_code_achat">I have an activation code</string>
+    <string name="debloquer">Unlock</string>
+    <string name="maison_verrouillee">Interpretation available in the full version</string>
+    <string name="gratuit_info">Free version: the draw and the interpretation of houses 1, 2 and 3.</string>
+    <string name="admin_titre">Administration</string>
+    <string name="admin_mdp">Administrator password</string>
+    <string name="admin_code">Client phone code (XXXX-XXXX)</string>
+    <string name="admin_activer">Activate this phone</string>
+    <string name="admin_ok">Phone %s activated.</string>
+    <string name="admin_refuse">Wrong password.</string>
+    <string name="admin_code_invalide">Invalid code (format XXXX-XXXX).</string>
+    <string name="admin_mon_code">This phone\'s code: %s</string>
 </resources>

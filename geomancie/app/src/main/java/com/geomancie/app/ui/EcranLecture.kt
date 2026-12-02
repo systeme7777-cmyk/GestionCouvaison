@@ -69,8 +69,12 @@ fun EcranLecture(
     etatListe: LazyListState = rememberLazyListState(),
     numerotationInitiale: Boolean = false,
     saklaInitiale: List<Int> = emptyList(),
+    premium: Boolean = true,
+    onVerrou: () -> Unit = {},
     onFigure: (Int) -> Unit,
 ) {
+    /** Version gratuite : seules les maisons 1, 2 et 3 sont lisibles. */
+    fun libre(h: Int) = premium || h <= 3
     val lecture = remember(consultation) { Interpretation.lire(consultation.meres) }
     val maisons = remember(consultation) { Geomancie.bouclier(consultation.meres) }
     var maisonChoisie by remember { mutableStateOf<Int?>(null) }
@@ -103,10 +107,11 @@ fun EcranLecture(
                 Text(dateTexte(consultation.date), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
                 Spacer(Modifier.height(12.dp))
                 BoutonOr(
-                    if (numeroter) stringResource(R.string.numerotation_masquer) else "№  " + stringResource(R.string.numerotation),
+                    if (!premium) "🔒  " + stringResource(R.string.numerotation)
+                    else if (numeroter) stringResource(R.string.numerotation_masquer) else "№  " + stringResource(R.string.numerotation),
                     Modifier.fillMaxWidth(),
                     plein = !numeroter,
-                ) { numeroter = !numeroter }
+                ) { if (premium) numeroter = !numeroter else onVerrou() }
                 Spacer(Modifier.height(12.dp))
             }
         }
@@ -127,16 +132,16 @@ fun EcranLecture(
                         nomCeleste = if (h >= 13) com.geomancie.app.Dignites.NOMS_CELESTES[h - 13] else null,
                         point = point,
                         couleur = Couleurs.element(fig(h).elementCode),
-                        accent = if (numeroter) lecture.numerotation[h - 1] == 1 else h == 15 || h == lecture.caseClient,
-                        probleme = h == lecture.probleme,
-                        damir = h == lecture.damir?.maison,
-                        sakla = resultatSakla != null && lecture.figures[h - 1] == resultatSakla,
+                        accent = premium && (if (numeroter) lecture.numerotation[h - 1] == 1 else h == 15 || h == lecture.caseClient),
+                        probleme = premium && h == lecture.probleme,
+                        damir = premium && h == lecture.damir?.maison,
+                        sakla = premium && resultatSakla != null && lecture.figures[h - 1] == resultatSakla,
                         modifier = m.graphicsLayer {
                             alpha = apparition[h - 1].value
                             scaleX = 0.7f + 0.3f * apparition[h - 1].value
                             scaleY = scaleX
                         },
-                        onClick = { maisonChoisie = h },
+                        onClick = { if (libre(h)) maisonChoisie = h else onVerrou() },
                     )
                 }
                 Text(stringResource(R.string.groupe_meres_filles), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
@@ -168,7 +173,7 @@ fun EcranLecture(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Row(
+                if (premium) Row(
                     Modifier.fillMaxWidth().padding(top = 6.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
@@ -177,7 +182,7 @@ fun EcranLecture(
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.probleme_legende), style = MaterialTheme.typography.labelSmall, color = Couleurs.Defavorable)
                 }
-                if (lecture.damir != null) {
+                if (premium && lecture.damir != null) {
                     Row(
                         Modifier.fillMaxWidth().padding(top = 2.dp),
                         horizontalArrangement = Arrangement.Center,
@@ -197,8 +202,28 @@ fun EcranLecture(
           }
         }
 
+        // ---------------- Version gratuite : synthèse verrouillée
+        if (!premium) item {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Spacer(Modifier.height(16.dp))
+                Carte(Modifier.fillMaxWidth(), onClick = onVerrou, bordure = Couleurs.Accent) {
+                    Text("🔒  " + stringResource(R.string.verrou_titre), style = MaterialTheme.typography.titleLarge, color = Couleurs.Accent)
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(R.string.gratuit_info), style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "${stringResource(R.string.synthese)} · ${stringResource(R.string.le_juge)} · Damir · Sakla · ${stringResource(R.string.numerotation)} · ${stringResource(R.string.sacrifices)}",
+                        style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    BoutonOr(stringResource(R.string.debloquer), Modifier.fillMaxWidth()) { onVerrou() }
+                }
+                TitreSection(stringResource(R.string.les_16_maisons))
+            }
+        }
+
         // ---------------- Synthèse
-        item {
+        if (premium) item {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 TitreSection(stringResource(R.string.synthese))
 
@@ -367,6 +392,10 @@ fun EcranLecture(
             val m = donnees.maison(h)
             val f = fig(h)
             val col = Couleurs.element(f.elementCode)
+            if (!premium) {
+                CarteMaisonGratuite(h, m.nom, f, libre(h), onClick = { if (libre(h)) maisonChoisie = h else onVerrou() })
+                return@items
+            }
             Carte(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
                 onClick = { maisonChoisie = h },
@@ -418,7 +447,7 @@ fun EcranLecture(
             sheetState = etat,
             containerColor = Couleurs.Surface,
         ) {
-            DetailMaison(donnees, h, lecture.figures[h - 1]) {
+            DetailMaison(donnees, h, lecture.figures[h - 1], premium) {
                 maisonChoisie = null
                 onFigure(it)
             }
@@ -514,7 +543,11 @@ private fun CarteVerdict(label: String, titre: String, texte: String, couleur: a
 }
 
 @Composable
-private fun DetailMaison(donnees: Donnees, h: Int, numFigure: Int, onFigure: (Int) -> Unit) {
+private fun DetailMaison(donnees: Donnees, h: Int, numFigure: Int, premium: Boolean, onFigure: (Int) -> Unit) {
+    if (!premium) {
+        DetailMaisonGratuite(donnees, h, numFigure)
+        return
+    }
     val m = donnees.maison(h)
     val f = donnees.figure(numFigure)
     val col = Couleurs.element(f.elementCode)
@@ -591,6 +624,55 @@ fun CarteSacrifice(f: com.geomancie.app.Figure, h: Int) {
         if (f.sacrificesIntro.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
             Text(f.sacrificesIntro, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+        }
+    }
+}
+
+/** Carte d'une maison dans la version gratuite : texte pour les maisons 1 à 3, cadenas pour les autres. */
+@Composable
+private fun CarteMaisonGratuite(h: Int, nom: String, f: com.geomancie.app.Figure, libre: Boolean, onClick: () -> Unit) {
+    val col = Couleurs.element(f.elementCode)
+    Carte(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp), onClick = onClick, padding = 14.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) {
+                FigurePoints(f.lignes, point = 6.dp, couleur = col)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("$h · $nom".uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent)
+                Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
+                if (libre) {
+                    Text(f.textes[h - 1], style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+                } else {
+                    Text("🔒  " + stringResource(R.string.maison_verrouillee), style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+                }
+            }
+        }
+    }
+}
+
+/** Fiche d'une maison (1 à 3) dans la version gratuite : seulement l'interprétation de la figure. */
+@Composable
+private fun DetailMaisonGratuite(donnees: Donnees, h: Int, numFigure: Int) {
+    val m = donnees.maison(h)
+    val f = donnees.figure(numFigure)
+    val col = Couleurs.element(f.elementCode)
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 36.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.maison_n, m.num).uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent)
+                Text(m.nom, style = MaterialTheme.typography.headlineSmall, color = Couleurs.Texte)
+            }
+            Box(
+                Modifier.size(84.dp).clip(CircleShape).background(col.copy(alpha = 0.1f)).border(1.dp, col.copy(alpha = 0.5f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { FigurePoints(f.lignes, point = 9.dp, couleur = col) }
+        }
+        Spacer(Modifier.height(16.dp))
+        Carte(Modifier.fillMaxWidth(), bordure = col.copy(alpha = 0.5f)) {
+            Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
+            Spacer(Modifier.height(8.dp))
+            Text(f.textes[h - 1], style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
         }
     }
 }

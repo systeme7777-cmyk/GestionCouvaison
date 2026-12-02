@@ -32,6 +32,8 @@ sealed interface Ecran {
     data object Figures : Ecran
     data object Historique : Ecran
     data object Astres : Ecran
+    data object Verrou : Ecran
+    data object Admin : Ecran
     data class Figure(val num: Int) : Ecran
     data class Lecture(val consultation: Consultation) : Ecran
 }
@@ -59,11 +61,14 @@ class MainActivity : ComponentActivity() {
 
                 BackHandler(enabled = pile.size > 1) { retour() }
 
-                var active by remember { mutableStateOf(Activation.estActive(this@MainActivity)) }
+                var premium by remember { mutableStateOf(Activation.estActive(this@MainActivity)) }
+                // Vérifie au démarrage si l'administrateur a activé ce téléphone
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    if (!premium && Activation.statut(this@MainActivity) == true) premium = true
+                }
+                fun premiumOu(e: Ecran) { aller(if (premium) e else Ecran.Verrou) }
                 FondEtoile {
-                  if (!active) {
-                    com.geomancie.app.ui.EcranActivation { active = true }
-                  } else {
+                  run {
                     AnimatedContent(
                         targetState = pile.last(),
                         transitionSpec = {
@@ -77,10 +82,17 @@ class MainActivity : ComponentActivity() {
                                 langue = Langue.courante(this@MainActivity),
                                 onLangue = { Langue.choisir(this@MainActivity, it); recreate() },
                                 onTirage = { aller(Ecran.Tirage) },
-                                onHistorique = { aller(Ecran.Historique) },
-                                onFigures = { aller(Ecran.Figures) },
-                                onAstres = { aller(Ecran.Astres) },
+                                onHistorique = { premiumOu(Ecran.Historique) },
+                                onFigures = { premiumOu(Ecran.Figures) },
+                                onAstres = { premiumOu(Ecran.Astres) },
+                                premium = premium,
+                                onAdmin = { aller(Ecran.Admin) },
                             )
+                            Ecran.Verrou -> com.geomancie.app.ui.EcranVerrou(onRetour = ::retour) {
+                                premium = true
+                                retour()
+                            }
+                            Ecran.Admin -> com.geomancie.app.ui.EcranAdmin(onRetour = ::retour)
                             Ecran.Tirage -> EcranTirage(onRetour = ::retour) { client, question, meres ->
                                 val c = Consultation(
                                     id = System.currentTimeMillis(),
@@ -102,7 +114,11 @@ class MainActivity : ComponentActivity() {
                             )
                             Ecran.Astres -> EcranAstres(donnees, ::retour, onFigure = { aller(Ecran.Figure(it)) })
                             is Ecran.Figure -> EcranFigure(donnees, ecran.num, ::retour)
-                            is Ecran.Lecture -> EcranLecture(donnees, ecran.consultation, ::retour) { aller(Ecran.Figure(it)) }
+                            is Ecran.Lecture -> EcranLecture(
+                                donnees, ecran.consultation, ::retour,
+                                premium = premium,
+                                onVerrou = { aller(Ecran.Verrou) },
+                            ) { premiumOu(Ecran.Figure(it)) }
                         }
                     }
                   }
