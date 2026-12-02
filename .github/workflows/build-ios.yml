@@ -55,6 +55,19 @@ jobs:
           NOM=figure capture -langue fr -demoEcran figure
           NOM=arabe capture -langue ar -demoEcran lecture
 
+      - name: Fabriquer le fichier .ipa (non signé, à signer à l'installation)
+        run: |
+          set -o pipefail
+          xcodebuild -project AstroGeomancie.xcodeproj -scheme AstroGeomancie -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build-ios \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -3
+          APP=$(find build-ios/Build/Products/Release-iphoneos -name "AstroGeomancie.app" -type d | head -1)
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qry AstroGeomancie.ipa Payload
+          ls -la AstroGeomancie.ipa
+          shasum -a 256 AstroGeomancie.ipa
+          echo "=====DEBUT IPA====="; base64 -i AstroGeomancie.ipa | fold -w 60000; echo "=====FIN IPA====="
+
       - name: Archiver le projet Xcode généré et les captures
         uses: actions/upload-artifact@v4
         with:
@@ -64,3 +77,4 @@ jobs:
             ios/Info.plist
             ios/captures
             ios/build.log
+            ios/AstroGeomancie.ipa
