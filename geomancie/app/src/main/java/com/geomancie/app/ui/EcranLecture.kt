@@ -68,12 +68,15 @@ fun EcranLecture(
     animer: Boolean = true,
     etatListe: LazyListState = rememberLazyListState(),
     numerotationInitiale: Boolean = false,
+    saklaInitiale: List<Int> = emptyList(),
     onFigure: (Int) -> Unit,
 ) {
     val lecture = remember(consultation) { Interpretation.lire(consultation.meres) }
     val maisons = remember(consultation) { Geomancie.bouclier(consultation.meres) }
     var maisonChoisie by remember { mutableStateOf<Int?>(null) }
     var numeroter by remember { mutableStateOf(numerotationInitiale) }
+    val choixSakla = remember(consultation) { androidx.compose.runtime.mutableStateListOf<Int>().apply { addAll(saklaInitiale) } }
+    val resultatSakla = sakla(maisons, choixSakla)?.let { Geomancie.numero(it) }
 
     // Apparition progressive des 16 maisons
     val apercu = LocalInspectionMode.current || !animer
@@ -127,6 +130,7 @@ fun EcranLecture(
                         accent = if (numeroter) lecture.numerotation[h - 1] == 1 else h == 15 || h == lecture.caseClient,
                         probleme = h == lecture.probleme,
                         damir = h == lecture.damir?.maison,
+                        sakla = resultatSakla != null && lecture.figures[h - 1] == resultatSakla,
                         modifier = m.graphicsLayer {
                             alpha = apparition[h - 1].value
                             scaleX = 0.7f + 0.3f * apparition[h - 1].value
@@ -314,6 +318,7 @@ fun EcranLecture(
                     style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2,
                     modifier = Modifier.padding(top = 14.dp),
                 )
+                SectionSakla(donnees, maisons, choixSakla) { maisonChoisie = it }
                 if (!numeroter) TitreSection(stringResource(R.string.les_16_maisons))
             }
         }
@@ -437,6 +442,7 @@ private fun CaseBouclier(
     accent: Boolean,
     probleme: Boolean = false,
     damir: Boolean = false,
+    sakla: Boolean = false,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -453,9 +459,10 @@ private fun CaseBouclier(
                 }
             )
             .border(
-                if (probleme || damir) 2.dp else 1.dp,
+                if (probleme || damir || sakla) 2.dp else 1.dp,
                 when {
                     probleme -> Couleurs.Defavorable
+                    sakla -> Couleurs.Air
                     damir -> Couleurs.VertBord
                     accent -> Couleurs.Accent
                     else -> Couleurs.Bordure

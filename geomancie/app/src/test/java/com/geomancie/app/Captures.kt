@@ -51,6 +51,13 @@ class Captures {
         EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false,
             etatListe = androidx.compose.foundation.lazy.rememberLazyListState(3)) {}
     }
+    @Test fun sakla() = shot("sakla") {
+        EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, saklaInitiale = listOf(3, 5, 11, 15),
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(3, 2300)) {}
+    }
+    @Test fun saklaBouclier() = shot("sakla_bouclier") {
+        EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, saklaInitiale = listOf(3, 5, 11, 15)) {}
+    }
     @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false) {} }
     @Test fun historique() = shot("historique") {
         EcranHistorique(listOf(consult, consult.copy(id = 2, client = "Awa Diallo", question = "Mariage")), Donnees.get(paparazzi.context), {}, {}, {})

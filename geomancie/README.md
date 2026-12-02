@@ -1,4 +1,6 @@
-# Géomancie
+# ASTRO GEOMANCIE
+
+**BY GIGABYTES ANSAR**
 
 Application Android de géomancie (l'art du sable), construite à partir du fichier Excel
 « Voyance Telly Aldiouma ».
@@ -18,6 +20,9 @@ Application Android de géomancie (l'art du sable), construite à partir du fich
   du problème (reste 0 → maison 12), affichée en rouge.
 - **Le Damir** : maisons 13 et 14 paires → postes ouverts (un point) Air + Eau des maisons 1 à 15, ÷ 12 ;
   impaires → postes ouverts Feu + Terre, ÷ 9. Le reste donne la maison, affichée en vert clair.
+- **Sakla (combinaison)** : choisir des maisons (ex. 3, 5, 11, 15) ; leurs figures sont additionnées
+  et l'application indique si la figure obtenue est dans le thème (et dans quelles maisons).
+- **Maisons 13 à 16** : لوح, قلم, عرش, كرسي ; signes du Bélier aux Poissons sur les maisons 1 à 12.
 - **Sacrifices selon la maison** : pour chaque figure, le sacrifice selon la maison où elle tombe
   (d'après « Apprentissage de la géomancie », p. 123-138), avec le jour et les bénéficiaires.
 - **Astres et dignités** : chaque figure liée à son astre (tableau de l'utilisateur), table des

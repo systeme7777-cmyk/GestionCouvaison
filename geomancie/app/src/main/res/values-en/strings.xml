@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Geomancy</string>
+    <string name="app_name">ASTRO GEOMANCIE</string>
     <string name="accueil_sous_titre">The art of sand — after the method of Telly Aldiouma</string>
     <string name="menu_tirage">New reading</string>
     <string name="menu_tirage_sous">Draw the 4 Mothers and reveal the chart</string>
@@ -185,4 +185,11 @@
     <string name="celeste_qalam">the Pen (Qalam)</string>
     <string name="celeste_arsh">the Throne (ʿArsh)</string>
     <string name="celeste_kursi">the Footstool (Kursi)</string>
+    <string name="sakla_titre">Sakla — combination</string>
+    <string name="sakla_aide">Choose the houses to combine (for example 3, 5, 11, 15). Their figures are added and the app tells you whether the resulting figure is in the chart.</string>
+    <string name="sakla_choisir">Choose at least two houses.</string>
+    <string name="sakla_combinaison">Houses %s</string>
+    <string name="sakla_presente">Present in the chart: house(s) %s</string>
+    <string name="sakla_absente">Not in the chart</string>
+    <string name="sakla_effacer">Clear the combination</string>
 </resources>

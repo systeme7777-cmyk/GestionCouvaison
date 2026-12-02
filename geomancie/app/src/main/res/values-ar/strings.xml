@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">علم الرمل</string>
+    <string name="app_name">ASTRO GEOMANCIE</string>
     <string name="accueil_sous_titre">فنّ الرمل — على طريقة تيلي ألدْيوما</string>
     <string name="menu_tirage">ضربة جديدة</string>
     <string name="menu_tirage_sous">ارسم الأمهات الأربع واكشف الزايرجة</string>
@@ -185,4 +185,11 @@
     <string name="celeste_qalam">القلم</string>
     <string name="celeste_arsh">العرش</string>
     <string name="celeste_kursi">الكرسي</string>
+    <string name="sakla_titre">السقلة — التركيب</string>
+    <string name="sakla_aide">اختر البيوت المراد تركيبها (مثلًا 3، 5، 11، 15). تُجمع أشكالها ويخبرك التطبيق هل الشكل الناتج موجود في الزايرجة.</string>
+    <string name="sakla_choisir">اختر بيتين على الأقل.</string>
+    <string name="sakla_combinaison">البيوت %s</string>
+    <string name="sakla_presente">موجود في الزايرجة: البيت(ـوت) %s</string>
+    <string name="sakla_absente">غير موجود في الزايرجة</string>
+    <string name="sakla_effacer">مسح التركيب</string>
 </resources>

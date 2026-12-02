@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Géomancie</string>
+    <string name="app_name">ASTRO GEOMANCIE</string>
     <string name="accueil_sous_titre">L\'art du sable — d\'après la méthode de Telly Aldiouma</string>
     <string name="menu_tirage">Nouveau tirage</string>
     <string name="menu_tirage_sous">Tracez les 4 Mères et révélez le thème</string>
@@ -194,4 +194,12 @@
     <string name="celeste_qalam">le Calame (Qalam)</string>
     <string name="celeste_arsh">le Trône (ʿArsh)</string>
     <string name="celeste_kursi">le Siège (Kursî)</string>
+    <string name="sakla_titre">Sakla — combinaison</string>
+    <string name="sakla_aide">Choisissez les maisons à combiner (par exemple 3, 5, 11, 15). Leurs figures sont additionnées et l\'application dit si la figure obtenue est dans le thème.</string>
+    <string name="sakla_choisir">Choisissez au moins deux maisons.</string>
+    <string name="sakla_combinaison">Maisons %s</string>
+    <string name="sakla_presente">Présente dans le thème : maison(s) %s</string>
+    <string name="sakla_absente">Absente du thème</string>
+    <string name="sakla_effacer">Effacer la combinaison</string>
+    <string name="signature" translatable="false">BY GIGABYTES ANSAR</string>
 </resources>

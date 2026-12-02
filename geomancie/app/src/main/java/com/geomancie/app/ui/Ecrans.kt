@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
@@ -122,7 +123,20 @@ fun EcranAccueil(
             }
         }
         Spacer(Modifier.height(26.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = Couleurs.Accent)
+        Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp, letterSpacing = 2.sp),
+            color = Couleurs.Accent,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            stringResource(R.string.signature),
+            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 3.sp),
+            color = Couleurs.Texte,
+            fontWeight = FontWeight.Bold,
+        )
         Spacer(Modifier.height(6.dp))
         Text(
             stringResource(R.string.accueil_sous_titre),
