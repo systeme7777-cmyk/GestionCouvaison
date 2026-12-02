@@ -1,0 +1,45 @@
+name: AstroGeomancie
+options:
+  bundleIdPrefix: com.gigabytesansar
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.7.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  AstroGeomancie:
+    type: application
+    platform: iOS
+    sources:
+      - path: AstroGeomancie
+      - path: ../geomancie/app/src/main/assets/geomancie.json
+        buildPhase: resources
+      - path: ../geomancie/app/src/main/assets/geomancie_en.json
+        buildPhase: resources
+      - path: ../geomancie/app/src/main/assets/geomancie_ar.json
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: ASTRO GEOMANCIE
+        CFBundleLocalizations: [fr, en, ar]
+        CFBundleDevelopmentRegion: fr
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gigabytesansar.astrogeomancie
+        PRODUCT_NAME: AstroGeomancie
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES

@@ -1,0 +1,54 @@
+name: Build iOS ASTRO GEOMANCIE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+      - 'geomancie/app/src/main/assets/**'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate
+
+      - name: Compiler (simulateur, sans signature)
+        run: |
+          set -o pipefail
+          xcodebuild -project AstroGeomancie.xcodeproj -scheme AstroGeomancie \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error:|warning: unre|BUILD" || true
+          grep -q "BUILD SUCCEEDED" build.log
+
+      - name: Captures d'écran sur simulateur
+        run: |
+          set -e
+          APP=$(find build/Build/Products -name "AstroGeomancie.app" -type d | head -1)
+          DEV=$(xcrun simctl list devices available | grep -m1 -E "iPhone 1[5-7]( Pro)? \(" | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          xcrun simctl boot "$DEV"
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl launch "$DEV" com.gigabytesansar.astrogeomancie
+          sleep 8
+          mkdir -p captures
+          xcrun simctl io "$DEV" screenshot captures/activation.png
+
+      - name: Archiver le projet Xcode généré et les captures
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-astro-geomancie
+          path: |
+            ios/AstroGeomancie.xcodeproj
+            ios/Info.plist
+            ios/captures
+            ios/build.log
