@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.geomancie.app.ui.EcranAccueil
+import com.geomancie.app.ui.EcranAstres
 import com.geomancie.app.ui.EcranFigure
 import com.geomancie.app.ui.EcranFigures
 import com.geomancie.app.ui.EcranHistorique
@@ -30,6 +31,7 @@ sealed interface Ecran {
     data object Tirage : Ecran
     data object Figures : Ecran
     data object Historique : Ecran
+    data object Astres : Ecran
     data class Figure(val num: Int) : Ecran
     data class Lecture(val consultation: Consultation) : Ecran
 }
@@ -73,6 +75,7 @@ class MainActivity : ComponentActivity() {
                                 onTirage = { aller(Ecran.Tirage) },
                                 onHistorique = { aller(Ecran.Historique) },
                                 onFigures = { aller(Ecran.Figures) },
+                                onAstres = { aller(Ecran.Astres) },
                             )
                             Ecran.Tirage -> EcranTirage(onRetour = ::retour) { client, question, meres ->
                                 val c = Consultation(
@@ -93,6 +96,7 @@ class MainActivity : ComponentActivity() {
                                 onOuvrir = { aller(Ecran.Lecture(it)) },
                                 onSupprimer = { historique.supprimer(it.id); consultations = historique.tout() },
                             )
+                            Ecran.Astres -> EcranAstres(donnees, ::retour, onFigure = { aller(Ecran.Figure(it)) })
                             is Ecran.Figure -> EcranFigure(donnees, ecran.num, ::retour)
                             is Ecran.Lecture -> EcranLecture(donnees, ecran.consultation, ::retour) { aller(Ecran.Figure(it)) }
                         }

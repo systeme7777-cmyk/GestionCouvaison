@@ -115,6 +115,7 @@ fun EcranLecture(
                 fun cellule(h: Int, m: Modifier, point: Dp, nom: Boolean) = @Composable {
                     CaseBouclier(
                         maison = h,
+                        astre = com.geomancie.app.Astre.deFigure(lecture.figures[h - 1]).symbole,
                         numero = if (numeroter) lecture.numerotation[h - 1] else null,
                         lignes = maisons[h - 1],
                         nom = if (nom) fig(h).latin else null,
@@ -218,6 +219,14 @@ fun EcranLecture(
                     Text(
                         lecture.quand?.let { stringResource(it) } ?: stringResource(R.string.quand_aucun),
                         style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte,
+                    )
+                    val jl = remember(consultation) { com.geomancie.app.Dignites.jourLunaire(consultation.date) }
+                    val neg = jl in com.geomancie.app.Dignites.JOURS_LUNAIRES_NEGATIFS
+                    Text(
+                        stringResource(if (neg) R.string.jour_lunaire_negatif else R.string.jour_lunaire, jl),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (neg) Couleurs.Defavorable else Couleurs.Texte2,
+                        fontWeight = if (neg) FontWeight.Bold else null,
                     )
                     Text(
                         stringResource(R.string.jour_favorable, f1.jour, f1.mois),
@@ -336,7 +345,8 @@ fun EcranLecture(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("${m.num} · ${m.nom}".uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent)
+                        val astre = com.geomancie.app.Astre.deFigure(f.num)
+                        Text("${m.num} · ${m.nom} · ${astre.symbole} ${stringResource(astre.nom)}".uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent)
                         Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
                         Text(f.textes[i], style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val sac = f.sacrificesMaisons[i]
@@ -374,6 +384,7 @@ fun EcranLecture(
 private fun CaseBouclier(
     maison: Int,
     numero: Int?,
+    astre: String = "",
     lignes: List<Int>,
     nom: String?,
     point: Dp,
@@ -408,7 +419,7 @@ private fun CaseBouclier(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (numero == null) {
-            Text("$maison", style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent, maxLines = 1)
+            Text("$maison " + astre, style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent, maxLines = 1)
             Spacer(Modifier.height(6.dp))
         } else {
             Box(

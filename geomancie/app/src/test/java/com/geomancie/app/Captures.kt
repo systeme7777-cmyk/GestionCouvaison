@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.geomancie.app.ui.*
+import androidx.compose.foundation.layout.fillMaxSize
 import org.junit.Rule
 import org.junit.Test
 
@@ -38,6 +39,13 @@ class Captures {
     }
     @Test fun figureSacrifices() = shot("figure_sacrifices") {
         EcranFigure(Donnees.get(paparazzi.context), 1, {}, etatListe = androidx.compose.foundation.lazy.rememberLazyListState(2, 2300))
+    }
+    @Test fun astres() = shot("astres") { EcranAstres(Donnees.get(paparazzi.context), {}, onFigure = {}) }
+    @Test fun astresTable() = shot("astres_table") {
+        EcranAstres(Donnees.get(paparazzi.context), {}, androidx.compose.foundation.lazy.rememberLazyListState(11), {})
+    }
+    @Test fun figureAstre() = shot("figure_astre") {
+        EcranFigure(Donnees.get(paparazzi.context), 10, {}, etatListe = androidx.compose.foundation.lazy.rememberLazyListState(2, 1500))
     }
     @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false) {} }
     @Test fun historique() = shot("historique") {

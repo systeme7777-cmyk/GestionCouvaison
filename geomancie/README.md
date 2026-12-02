@@ -18,6 +18,8 @@ Application Android de géomancie (l'art du sable), construite à partir du fich
   du problème (reste 0 → maison 12), affichée en rouge.
 - **Sacrifices selon la maison** : pour chaque figure, le sacrifice selon la maison où elle tombe
   (d'après « Apprentissage de la géomancie », p. 123-138), avec le jour et les bénéficiaires.
+- **Astres et dignités** : chaque figure liée à son astre (tableau de l'utilisateur), table des
+  dignités des planètes dans les 12 signes, jours lunaires négatifs (3, 5, 13, 16, 21, 26).
 - **Langues** : français, anglais et arabe (sélecteur sur l'accueil, affichage de droite à gauche en arabe).
 
 ## Structure

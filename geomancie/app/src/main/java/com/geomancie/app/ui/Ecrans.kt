@@ -86,6 +86,7 @@ fun EcranAccueil(
     onTirage: () -> Unit,
     onHistorique: () -> Unit,
     onFigures: () -> Unit,
+    onAstres: () -> Unit = {},
 ) {
     var n by remember { mutableIntStateOf(1) }
     LaunchedEffect(Unit) {
@@ -140,6 +141,8 @@ fun EcranAccueil(
         )
         Spacer(Modifier.height(14.dp))
         CarteMenu(stringResource(R.string.menu_figures), stringResource(R.string.menu_figures_sous), "◈", onFigures)
+        Spacer(Modifier.height(14.dp))
+        CarteMenu(stringResource(R.string.menu_astres), stringResource(R.string.menu_astres_sous), "☉", onAstres)
         Spacer(Modifier.height(30.dp))
     }
 }
@@ -404,6 +407,20 @@ fun EcranFigure(
                     Info(stringResource(R.string.plantes), f.plantes)
                     Info(stringResource(R.string.code), f.code.map { if (it == '1') "•" else "••" }.joinToString("  "))
                 }
+                val astre = com.geomancie.app.Astre.deFigure(f.num)
+                TitreSection(stringResource(R.string.astre_de_la_figure))
+                Carte(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SymboleAstre(astre, 52)
+                        Spacer(Modifier.width(14.dp))
+                        Column {
+                            Text(stringResource(astre.nom), style = MaterialTheme.typography.titleLarge, color = Couleurs.Texte)
+                            Text(stringResource(astre.nomArabe), style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+                        }
+                    }
+                }
+                TitreSection(stringResource(R.string.dignites_de, stringResource(astre.nom)))
+                ListeDignitesAstre(astre)
                 TitreSection(stringResource(R.string.section_pratique))
                 Carte(Modifier.fillMaxWidth()) {
                     Info(stringResource(R.string.sacrifices), f.sacrifices)
