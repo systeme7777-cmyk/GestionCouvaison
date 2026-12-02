@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Geomancie" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nuit</item>
+        <item name="android:statusBarColor">@color/nuit</item>
+        <item name="android:navigationBarColor">@color/nuit</item>
+    </style>
+    <color name="nuit">#FF0E0B1F</color>
+    <color name="or">#FFE2B65A</color>
+</resources>

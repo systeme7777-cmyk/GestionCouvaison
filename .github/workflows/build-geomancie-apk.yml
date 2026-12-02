@@ -1,0 +1,37 @@
+name: Build APK Géomancie
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'geomancie/**'
+      - '.github/workflows/build-geomancie-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: geomancie
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: geomancie-apk
+          path: geomancie/app/build/outputs/apk/release/*.apk

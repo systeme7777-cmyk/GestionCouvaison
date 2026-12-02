@@ -1,0 +1,95 @@
+package com.geomancie.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.geomancie.app.ui.EcranAccueil
+import com.geomancie.app.ui.EcranFigure
+import com.geomancie.app.ui.EcranFigures
+import com.geomancie.app.ui.EcranHistorique
+import com.geomancie.app.ui.EcranLecture
+import com.geomancie.app.ui.EcranTirage
+import com.geomancie.app.ui.FondEtoile
+import com.geomancie.app.ui.GeomancieTheme
+
+sealed interface Ecran {
+    data object Accueil : Ecran
+    data object Tirage : Ecran
+    data object Figures : Ecran
+    data object Historique : Ecran
+    data class Figure(val num: Int) : Ecran
+    data class Lecture(val consultation: Consultation) : Ecran
+}
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        val donnees = Donnees.get(this)
+        val historique = Historique(this)
+
+        setContent {
+            GeomancieTheme {
+                val pile = remember { mutableStateListOf<Ecran>(Ecran.Accueil) }
+                var consultations by remember { mutableStateOf(historique.tout()) }
+                fun aller(e: Ecran) { pile.add(e) }
+                fun retour() { if (pile.size > 1) pile.removeAt(pile.lastIndex) }
+
+                BackHandler(enabled = pile.size > 1) { retour() }
+
+                FondEtoile {
+                    AnimatedContent(
+                        targetState = pile.last(),
+                        transitionSpec = {
+                            (fadeIn(tween(320)) + slideInHorizontally(tween(320)) { it / 8 }) togetherWith fadeOut(tween(200))
+                        },
+                        label = "navigation",
+                    ) { ecran ->
+                        when (ecran) {
+                            Ecran.Accueil -> EcranAccueil(
+                                nbConsultations = consultations.size,
+                                onTirage = { aller(Ecran.Tirage) },
+                                onHistorique = { aller(Ecran.Historique) },
+                                onFigures = { aller(Ecran.Figures) },
+                            )
+                            Ecran.Tirage -> EcranTirage(onRetour = ::retour) { client, question, meres ->
+                                val c = Consultation(
+                                    id = System.currentTimeMillis(),
+                                    date = System.currentTimeMillis(),
+                                    client = client, question = question, meres = meres,
+                                )
+                                historique.ajouter(c)
+                                consultations = historique.tout()
+                                pile.removeAt(pile.lastIndex)
+                                aller(Ecran.Lecture(c))
+                            }
+                            Ecran.Figures -> EcranFigures(donnees, ::retour) { aller(Ecran.Figure(it)) }
+                            Ecran.Historique -> EcranHistorique(
+                                items = consultations,
+                                donnees = donnees,
+                                onRetour = ::retour,
+                                onOuvrir = { aller(Ecran.Lecture(it)) },
+                                onSupprimer = { historique.supprimer(it.id); consultations = historique.tout() },
+                            )
+                            is Ecran.Figure -> EcranFigure(donnees, ecran.num, ::retour)
+                            is Ecran.Lecture -> EcranLecture(donnees, ecran.consultation, ::retour) { aller(Ecran.Figure(it)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
