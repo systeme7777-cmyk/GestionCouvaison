@@ -108,7 +108,7 @@ fun SymboleAstre(a: Astre, taille: Int) {
 }
 
 @Composable
-fun PuceDignite(d: List<Dignite>, modifier: Modifier = Modifier, compacte: Boolean = false) {
+fun PuceDignite(d: List<Dignite>, modifier: Modifier = Modifier, compacte: Boolean = false, sansDetail: Boolean = false) {
     if (d.isEmpty()) {
         Box(modifier)
         return
@@ -120,7 +120,10 @@ fun PuceDignite(d: List<Dignite>, modifier: Modifier = Modifier, compacte: Boole
         com.geomancie.app.Ton.NEUTRE -> Couleurs.Texte2
     }
     val noms = d.map { stringResource(it.type.nom) }
-    val texte = d.indices.joinToString(" + ") { i -> noms[i] + (d[i].degre?.let { " $it°" } ?: "") }
+    val texte = if (sansDetail) {
+        // seulement le mot : « Chute », « Bon », « Exil »… (sans parenthèses ni degré)
+        noms.joinToString(" + ") { it.substringBefore(" (").substringBefore(" ☆").trim() }
+    } else d.indices.joinToString(" + ") { i -> noms[i] + (d[i].degre?.let { " $it°" } ?: "") }
     Text(
         texte,
         style = MaterialTheme.typography.labelSmall.copy(fontSize = if (compacte) 10.sp else 12.sp, lineHeight = if (compacte) 12.sp else 15.sp),

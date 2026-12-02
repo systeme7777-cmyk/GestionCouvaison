@@ -210,11 +210,6 @@ fun EcranLecture(
                     fp.textes[hp - 1],
                     Couleurs.Defavorable,
                 ) { maisonChoisie = hp }
-                Text(
-                    stringResource(R.string.probleme_calcul, lecture.problemeTotal, lecture.problemeReste, hp),
-                    style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2,
-                    modifier = Modifier.padding(top = 4.dp, start = 4.dp),
-                )
                 Spacer(Modifier.height(10.dp))
 
                 val dm = lecture.damir
@@ -231,11 +226,6 @@ fun EcranLecture(
                         Spacer(Modifier.height(6.dp))
                         Text(fd.textes[dm.maison - 1], style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
                     }
-                    Text(
-                        stringResource(if (dm.pair) R.string.damir_calcul_pair else R.string.damir_calcul_impair, dm.total, dm.reste, dm.maison),
-                        style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2,
-                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
-                    )
                 } else {
                     Text(stringResource(R.string.damir_aucun), style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
                 }
@@ -396,6 +386,14 @@ fun EcranLecture(
                         val astre = com.geomancie.app.Astre.deFigure(f.num)
                         Text("${m.num} · ${m.nom} · ${astre.symbole} ${stringResource(astre.nom)}".uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.Accent)
                         Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
+                        if (h <= 12) {
+                            val dg = com.geomancie.app.Dignites.de(astre, h)
+                            if (dg.isNotEmpty()) {
+                                Spacer(Modifier.height(4.dp))
+                                PuceDignite(dg, sansDetail = true)
+                                Spacer(Modifier.height(4.dp))
+                            }
+                        }
                         Text(f.textes[i], style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val sac = f.sacrificesMaisons[i]
                         if (sac.isNotBlank()) {
@@ -543,6 +541,13 @@ private fun DetailMaison(donnees: Donnees, h: Int, numFigure: Int, onFigure: (In
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${f.latin} — ${f.nom}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte, modifier = Modifier.weight(1f))
                 Puce(f.element, col)
+            }
+            if (h <= 12) {
+                val dg = com.geomancie.app.Dignites.de(com.geomancie.app.Astre.deFigure(f.num), h)
+                if (dg.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    PuceDignite(dg, sansDetail = true)
+                }
             }
             Spacer(Modifier.height(8.dp))
             Text(f.textes[h - 1], style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
