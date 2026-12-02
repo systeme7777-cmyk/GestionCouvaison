@@ -121,6 +121,7 @@ fun EcranLecture(
                         lignes = maisons[h - 1],
                         nom = null,
                         signe = if (h <= 12) com.geomancie.app.Dignites.SIGNES[h - 1] else null,
+                        nomCeleste = if (h >= 13) com.geomancie.app.Dignites.NOMS_CELESTES[h - 13] else null,
                         point = point,
                         couleur = Couleurs.element(fig(h).elementCode),
                         accent = if (numeroter) lecture.numerotation[h - 1] == 1 else h == 15 || h == lecture.caseClient,
@@ -427,6 +428,7 @@ private fun CaseBouclier(
     maison: Int,
     numero: Int?,
     signe: com.geomancie.app.Signe? = null,
+    nomCeleste: String? = null,
     astre: String = "",
     lignes: List<Int>,
     nom: String?,
@@ -478,6 +480,10 @@ private fun CaseBouclier(
         if (nom != null) {
             Spacer(Modifier.height(6.dp))
             Text(nom, style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (nomCeleste != null) {
+            Spacer(Modifier.height(4.dp))
+            Text(nomCeleste, fontSize = 15.sp, color = Couleurs.Accent, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         if (signe != null) {
             Spacer(Modifier.height(4.dp))
@@ -543,6 +549,15 @@ private fun DetailMaison(donnees: Donnees, h: Int, numFigure: Int, onFigure: (In
             m.themes.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte, modifier = Modifier.padding(bottom = 4.dp)) }
         }
         Spacer(Modifier.height(8.dp))
+        if (h >= 13) {
+            Info(
+                stringResource(R.string.nom_celeste),
+                com.geomancie.app.Dignites.NOMS_CELESTES[h - 13] + " — " + stringResource(com.geomancie.app.Dignites.NOMS_CELESTES_TRAD[h - 13]),
+            )
+        } else {
+            val sg = com.geomancie.app.Dignites.SIGNES[h - 1]
+            Info(stringResource(R.string.colonne_signe), sg.symbole + " " + stringResource(sg.nom))
+        }
         Row {
             Info(stringResource(R.string.direction), m.direction, Modifier.weight(1f))
             Info(stringResource(R.string.partie_corps), m.corps, Modifier.weight(1f))

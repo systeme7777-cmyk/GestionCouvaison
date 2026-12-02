@@ -94,6 +94,10 @@ object Dignites {
 
     fun de(astre: Astre, signe: Int): List<Dignite> = TABLE[signe - 1][astre.ordinal]
 
+    /** Noms des maisons 13 à 16 : la Tablette, le Calame, le Trône, le Siège. */
+    val NOMS_CELESTES = listOf("لوح", "قلم", "عرش", "كرسي")
+    val NOMS_CELESTES_TRAD = listOf(S.celeste_lawh, S.celeste_qalam, S.celeste_arsh, S.celeste_kursi)
+
     /** Jours lunaires négatifs (d'après le tableau). */
     val JOURS_LUNAIRES_NEGATIFS = setOf(3, 5, 13, 16, 21, 26)
 

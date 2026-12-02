@@ -189,4 +189,9 @@
     <string name="damir_calcul_impair">Maisons 13 et 14 impaires : postes ouverts Feu + Terre des maisons 1 à 15 = %1$d ÷ 9, reste %2$d → maison %3$d</string>
     <string name="damir_aucun">Le Damir : les maisons 13 et 14 n\'ont pas la même parité (une paire, une impaire) ; la règle ne s\'applique pas.</string>
     <string name="damir_legende">En vert : la maison du Damir</string>
+    <string name="nom_celeste">Nom de la maison</string>
+    <string name="celeste_lawh">la Tablette (Lawh)</string>
+    <string name="celeste_qalam">le Calame (Qalam)</string>
+    <string name="celeste_arsh">le Trône (ʿArsh)</string>
+    <string name="celeste_kursi">le Siège (Kursî)</string>
 </resources>

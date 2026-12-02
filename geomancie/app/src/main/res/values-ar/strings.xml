@@ -180,4 +180,9 @@
     <string name="damir_calcul_impair">البيتان 13 و14 فرديان: نقاط الفرد في النار والتراب للبيوت من 1 إلى 15 = %1$d ÷ 9، الباقي %2$d ← البيت %3$d</string>
     <string name="damir_aucun">الضمير: البيتان 13 و14 ليسا من نفس الزوجية (أحدهما زوجي والآخر فردي)، فلا تنطبق القاعدة.</string>
     <string name="damir_legende">بالأخضر: بيت الضمير</string>
+    <string name="nom_celeste">اسم البيت</string>
+    <string name="celeste_lawh">اللوح</string>
+    <string name="celeste_qalam">القلم</string>
+    <string name="celeste_arsh">العرش</string>
+    <string name="celeste_kursi">الكرسي</string>
 </resources>

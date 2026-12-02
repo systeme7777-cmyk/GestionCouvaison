@@ -180,4 +180,9 @@
     <string name="damir_calcul_impair">Houses 13 and 14 odd: open posts of Fire + Earth in houses 1 to 15 = %1$d ÷ 9, remainder %2$d → house %3$d</string>
     <string name="damir_aucun">The Damir: houses 13 and 14 do not have the same parity (one even, one odd); the rule does not apply.</string>
     <string name="damir_legende">In green: the house of the Damir</string>
+    <string name="nom_celeste">Name of the house</string>
+    <string name="celeste_lawh">the Tablet (Lawh)</string>
+    <string name="celeste_qalam">the Pen (Qalam)</string>
+    <string name="celeste_arsh">the Throne (ʿArsh)</string>
+    <string name="celeste_kursi">the Footstool (Kursi)</string>
 </resources>
