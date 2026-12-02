@@ -16,6 +16,8 @@ Application Android de géomancie (l'art du sable), construite à partir du fich
   (la figure de la maison 1 porte le n° n → la maison n reçoit le n° 1, puis on continue en tournant).
 - **Le problème** : total des points des maisons 1 à 12, divisé par 12 ; le reste donne la maison
   du problème (reste 0 → maison 12), affichée en rouge.
+- **Le Damir** : maisons 13 et 14 paires → postes ouverts (un point) Air + Eau des maisons 1 à 15, ÷ 12 ;
+  impaires → postes ouverts Feu + Terre, ÷ 9. Le reste donne la maison, affichée en vert clair.
 - **Sacrifices selon la maison** : pour chaque figure, le sacrifice selon la maison où elle tombe
   (d'après « Apprentissage de la géomancie », p. 123-138), avec le jour et les bénéficiaires.
 - **Astres et dignités** : chaque figure liée à son astre (tableau de l'utilisateur), table des

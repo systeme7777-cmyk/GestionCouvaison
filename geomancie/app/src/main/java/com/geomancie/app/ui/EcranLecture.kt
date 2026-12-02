@@ -123,6 +123,7 @@ fun EcranLecture(
                         couleur = Couleurs.element(fig(h).elementCode),
                         accent = if (numeroter) lecture.numerotation[h - 1] == 1 else h == 15 || h == lecture.caseClient,
                         probleme = h == lecture.probleme,
+                        damir = h == lecture.damir?.maison,
                         modifier = m.graphicsLayer {
                             alpha = apparition[h - 1].value
                             scaleX = 0.7f + 0.3f * apparition[h - 1].value
@@ -169,6 +170,17 @@ fun EcranLecture(
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.probleme_legende), style = MaterialTheme.typography.labelSmall, color = Couleurs.Defavorable)
                 }
+                if (lecture.damir != null) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 2.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(10.dp).clip(CircleShape).background(Couleurs.VertClair).border(1.dp, Couleurs.VertBord, CircleShape))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.damir_legende), style = MaterialTheme.typography.labelSmall, color = Couleurs.VertBord)
+                    }
+                }
                 Text(
                     stringResource(R.string.toucher_maison),
                     style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2,
@@ -196,6 +208,30 @@ fun EcranLecture(
                     style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2,
                     modifier = Modifier.padding(top = 4.dp, start = 4.dp),
                 )
+                Spacer(Modifier.height(10.dp))
+
+                val dm = lecture.damir
+                if (dm != null) {
+                    val fd = fig(dm.maison)
+                    Carte(
+                        Modifier.fillMaxWidth(),
+                        onClick = { maisonChoisie = dm.maison },
+                        bordure = Couleurs.VertBord,
+                    ) {
+                        Text(stringResource(R.string.damir_titre, dm.maison).uppercase(), style = MaterialTheme.typography.labelSmall, color = Couleurs.VertBord)
+                        Spacer(Modifier.height(4.dp))
+                        Text("${donnees.maison(dm.maison).nom} · ${fd.latin}", style = MaterialTheme.typography.titleLarge, color = Couleurs.Texte)
+                        Spacer(Modifier.height(6.dp))
+                        Text(fd.textes[dm.maison - 1], style = MaterialTheme.typography.bodyLarge, color = Couleurs.Texte)
+                    }
+                    Text(
+                        stringResource(if (dm.pair) R.string.damir_calcul_pair else R.string.damir_calcul_impair, dm.total, dm.reste, dm.maison),
+                        style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2,
+                        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+                    )
+                } else {
+                    Text(stringResource(R.string.damir_aucun), style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
+                }
                 Spacer(Modifier.height(10.dp))
 
                 val juge = fig(15)
@@ -337,7 +373,11 @@ fun EcranLecture(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
                 onClick = { maisonChoisie = h },
                 padding = 14.dp,
-                bordure = if (h == lecture.probleme) Couleurs.Defavorable else Couleurs.Bordure,
+                bordure = when (h) {
+                    lecture.probleme -> Couleurs.Defavorable
+                    lecture.damir?.maison -> Couleurs.VertBord
+                    else -> Couleurs.Bordure
+                },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.width(52.dp), contentAlignment = Alignment.Center) {
@@ -391,6 +431,7 @@ private fun CaseBouclier(
     couleur: androidx.compose.ui.graphics.Color,
     accent: Boolean,
     probleme: Boolean = false,
+    damir: Boolean = false,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -400,15 +441,17 @@ private fun CaseBouclier(
             .clip(forme)
             .background(
                 when {
+                    damir -> Couleurs.VertClair.copy(alpha = 0.55f)
                     probleme -> Couleurs.Defavorable.copy(alpha = 0.22f)
                     accent -> Couleurs.Accent.copy(alpha = 0.12f)
                     else -> Couleurs.Carte
                 }
             )
             .border(
-                if (probleme) 2.dp else 1.dp,
+                if (probleme || damir) 2.dp else 1.dp,
                 when {
                     probleme -> Couleurs.Defavorable
+                    damir -> Couleurs.VertBord
                     accent -> Couleurs.Accent
                     else -> Couleurs.Bordure
                 },

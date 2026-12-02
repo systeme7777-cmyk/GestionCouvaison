@@ -20,6 +20,8 @@ data class Lecture(
     val probleme: Int,
     val problemeTotal: Int,
     val problemeReste: Int,
+    /** Damir (null si les maisons 13 et 14 n'ont pas la même parité). */
+    val damir: Damir?,
     /** Numérotation : numero[h-1] = numéro donné à la maison h. */
     val numerotation: List<Int>,
 )
@@ -78,6 +80,6 @@ object Interpretation {
         }
 
         val (total, reste, maisonProbleme) = Geomancie.probleme(maisons)
-        return Lecture(f, Geomancie.caseClient(maisons), delai, p, sante, maisonProbleme, total, reste, Geomancie.numerotation(f))
+        return Lecture(f, Geomancie.caseClient(maisons), delai, p, sante, maisonProbleme, total, reste, Geomancie.damir(maisons), Geomancie.numerotation(f))
     }
 }

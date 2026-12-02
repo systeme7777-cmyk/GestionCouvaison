@@ -175,4 +175,9 @@
     <string name="jours_lunaires">الأيام القمرية النحسة: 3، 5، 13، 16، 21، 26</string>
     <string name="jour_lunaire">اليوم القمري للاستشارة: %d</string>
     <string name="jour_lunaire_negatif">اليوم القمري للاستشارة: %d — يوم نحس</string>
+    <string name="damir_titre">الضمير — البيت %d</string>
+    <string name="damir_calcul_pair">البيتان 13 و14 زوجيان: نقاط الفرد في الهواء والماء للبيوت من 1 إلى 15 = %1$d ÷ 12، الباقي %2$d ← البيت %3$d</string>
+    <string name="damir_calcul_impair">البيتان 13 و14 فرديان: نقاط الفرد في النار والتراب للبيوت من 1 إلى 15 = %1$d ÷ 9، الباقي %2$d ← البيت %3$d</string>
+    <string name="damir_aucun">الضمير: البيتان 13 و14 ليسا من نفس الزوجية (أحدهما زوجي والآخر فردي)، فلا تنطبق القاعدة.</string>
+    <string name="damir_legende">بالأخضر: بيت الضمير</string>
 </resources>

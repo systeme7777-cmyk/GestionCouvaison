@@ -30,6 +30,8 @@ object Couleurs {
     val Eau = Color(0xFF17786E)
     val Terre = Color(0xFF6E4A22)
     val Favorable = Color(0xFF2E7D4F)
+    val VertClair = Color(0xFF7CD67F)
+    val VertBord = Color(0xFF3E9E45)
     val Defavorable = Color(0xFFB3261E)
 
     fun element(e: String): Color = when (e.uppercase().trim()) {

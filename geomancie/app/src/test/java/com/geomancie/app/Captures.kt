@@ -47,6 +47,10 @@ class Captures {
     @Test fun figureAstre() = shot("figure_astre") {
         EcranFigure(Donnees.get(paparazzi.context), 10, {}, etatListe = androidx.compose.foundation.lazy.rememberLazyListState(2, 1500))
     }
+    @Test fun damir() = shot("damir") {
+        EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false,
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(3)) {}
+    }
     @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false) {} }
     @Test fun historique() = shot("historique") {
         EcranHistorique(listOf(consult, consult.copy(id = 2, client = "Awa Diallo", question = "Mariage")), Donnees.get(paparazzi.context), {}, {}, {})

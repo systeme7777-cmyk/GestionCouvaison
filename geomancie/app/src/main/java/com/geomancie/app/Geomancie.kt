@@ -64,6 +64,26 @@ object Geomancie {
         return Triple(total, reste, if (reste == 0) 12 else reste)
     }
 
+    /**
+     * Le Damir (الضمير) :
+     * - maisons 13 et 14 toutes deux paires (nombre de points pair) : on compte les postes ouverts
+     *   (lignes à un seul point) des parties Air et Eau (lignes 2 et 3) des 15 premières maisons, et on divise par 12 ;
+     * - toutes deux impaires : on compte les postes ouverts des parties Feu et Terre (lignes 1 et 4)
+     *   des 15 premières maisons, et on divise par 9.
+     * Le reste désigne la maison (reste 0 → maison 12, ou 9).
+     * Retourne null si les maisons 13 et 14 n'ont pas la même parité.
+     */
+    fun damir(maisons: List<Lignes>): Damir? {
+        val pair13 = maisons[12].sum() % 2 == 0
+        val pair14 = maisons[13].sum() % 2 == 0
+        if (pair13 != pair14) return null
+        val lignes = if (pair13) listOf(1, 2) else listOf(0, 3)
+        val diviseur = if (pair13) 12 else 9
+        val total = maisons.take(15).sumOf { f -> lignes.count { f[it] == 1 } }
+        val reste = total % diviseur
+        return Damir(pair13, total, diviseur, reste, if (reste == 0) diviseur else reste)
+    }
+
     fun hasard(rnd: kotlin.random.Random = kotlin.random.Random.Default): List<Lignes> =
         List(4) { List(4) { rnd.nextInt(1, 3) } }
 
@@ -78,3 +98,6 @@ object Geomancie {
         return (1..16).map { h -> ((h - depart + 16) % 16) + 1 }
     }
 }
+
+/** Résultat du calcul du Damir. [pair] = maisons 13 et 14 paires (parties Air + Eau), sinon impaires (Feu + Terre). */
+data class Damir(val pair: Boolean, val total: Int, val diviseur: Int, val reste: Int, val maison: Int)

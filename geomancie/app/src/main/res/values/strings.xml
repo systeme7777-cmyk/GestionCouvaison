@@ -184,4 +184,9 @@
     <string name="jours_lunaires">Jours lunaires négatifs : 3, 5, 13, 16, 21, 26</string>
     <string name="jour_lunaire">Jour lunaire de la consultation : %d</string>
     <string name="jour_lunaire_negatif">Jour lunaire de la consultation : %d — jour négatif</string>
+    <string name="damir_titre">Le Damir — maison %d</string>
+    <string name="damir_calcul_pair">Maisons 13 et 14 paires : postes ouverts Air + Eau des maisons 1 à 15 = %1$d ÷ 12, reste %2$d → maison %3$d</string>
+    <string name="damir_calcul_impair">Maisons 13 et 14 impaires : postes ouverts Feu + Terre des maisons 1 à 15 = %1$d ÷ 9, reste %2$d → maison %3$d</string>
+    <string name="damir_aucun">Le Damir : les maisons 13 et 14 n\'ont pas la même parité (une paire, une impaire) ; la règle ne s\'applique pas.</string>
+    <string name="damir_legende">En vert : la maison du Damir</string>
 </resources>
