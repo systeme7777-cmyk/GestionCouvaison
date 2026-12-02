@@ -459,8 +459,6 @@ fun EcranFigure(
                             }
                         }
                     }
-                    Spacer(Modifier.height(4.dp))
-                    Text(stringResource(R.string.sacrifice_source), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
                 }
                 TitreSection(stringResource(R.string.section_dans_maisons))
             }

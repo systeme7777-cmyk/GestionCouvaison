@@ -587,7 +587,5 @@ fun CarteSacrifice(f: com.geomancie.app.Figure, h: Int) {
             Spacer(Modifier.height(8.dp))
             Text(f.sacrificesIntro, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
         }
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.sacrifice_source), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
     }
 }
