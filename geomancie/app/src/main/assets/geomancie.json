@@ -662,7 +662,7 @@
    "num": 1,
    "romain": "I",
    "titre": "AME - FEU",
-   "description": "I = 6MF - FEU/SUD: Maison Demandeur Sa vie - son caractère - sa pathologie - son Etat d'ame et la durée de sa vieLa force - la conquete et l'action. LE GARCON: Le commencement de tout",
+   "description": "1 = 6MF - FEU/SUD: Maison Demandeur Sa vie - son caractère - sa pathologie - son Etat d'ame et la durée de sa vieLa force - la conquete et l'action. LE GARCON: Le commencement de tout",
    "themes": [
     "Le Demandeur : Sa vie , Son caractère, Sa pathologie",
     "Son état d'âme. Sa durée de vie.",
@@ -677,7 +677,7 @@
    "num": 2,
    "romain": "II",
    "titre": "CHANCE- TERRE",
-   "description": "II = 3BF-AIR/ESTMAISON DES BIENS. La folie et la joie-l'optimisme et l'enthousiasme. Richesse-Biens-Dons",
+   "description": "2 = 3BF-AIR/ESTMAISON DES BIENS. La folie et la joie-l'optimisme et l'enthousiasme. Richesse-Biens-Dons",
    "themes": [
     "Les richesses et leurs stabilités",
     "Les biens acquis par le travail",
@@ -692,7 +692,7 @@
    "num": 3,
    "romain": "III",
    "titre": "MERE - AIR",
-   "description": "III =4BF- AIR/ESTMAISON FAMILLE/ FRERES ET SŒURS. ASCENSION/PROGRES VERITE",
+   "description": "3 =4BF- AIR/ESTMAISON FAMILLE/ FRERES ET SŒURS. ASCENSION/PROGRES VERITE",
    "themes": [
     "L'entourage du consultant, Sa Famille (frères et sœurs,neveux..) ses réalisations, ses petits écrits, ses petits déplacements",
     "Les voisins - Les réalisations concrètes",
@@ -707,7 +707,7 @@
    "num": 4,
    "romain": "IV",
    "titre": "PÈRE - EAU",
-   "description": "IV= 5BF- EAU/NORD / MAISON DU PAYSPAIX CALME ET APAISEMENT",
+   "description": "4= 5BF- EAU/NORD / MAISON DU PAYSPAIX CALME ET APAISEMENT",
    "themes": [
     "L’hérédité - Lieu où se trouvent les choses cachées",
     "Le patrimoine - Les biens immobiliers / Le logement",
@@ -722,7 +722,7 @@
    "num": 5,
    "romain": "V",
    "titre": "AUTRES -FEU",
-   "description": "V=2MF-EAU/NORD : MAISON ENFANTS ET NOUVELLES La route-le chemin et les départs",
+   "description": "5=2MF-EAU/NORD : MAISON ENFANTS ET NOUVELLES La route-le chemin et les départs",
    "themes": [
     "Ses relations amoureuses et sentimentales, ses joies ou peines",
     "Ses progénitures du consultant",
@@ -737,7 +737,7 @@
    "num": 6,
    "romain": "VI",
    "titre": "MAL -TERRE",
-   "description": "VI=2MF-AIR/EST : MAISON DES MALADIE S- ESCLAVES Les pertes et les diminutions matérielles",
+   "description": "6=2MF-AIR/EST : MAISON DES MALADIE S- ESCLAVES Les pertes et les diminutions matérielles",
    "themes": [
     "Les employers. Le travail contraignant et les métiers",
     "Les oncles et les tantes - Les animaux domestiques",
@@ -752,7 +752,7 @@
    "num": 7,
    "romain": "VII",
    "titre": "MARIAGE - AIR",
-   "description": "VII = 5MF FEU/SUD: MAISON DU MARIAGE ET CONJOINTS La destruction, la colère et la revolte",
+   "description": "7 = 5MF FEU/SUD: MAISON DU MARIAGE ET CONJOINTS La destruction, la colère et la revolte",
    "themes": [
     "Les Conjoints - Les grands parents",
     "Le mariage et les associations / Les rapports sociaux",
@@ -767,7 +767,7 @@
    "num": 8,
    "romain": "VIII",
    "titre": "TOMBE -EAU",
-   "description": "VIII=4MF-TERRE/OUEST: MAISON DE LA MORT ET ANGOISE La tristesse, le pessimisme et le découragement",
+   "description": "8=4MF-TERRE/OUEST: MAISON DE LA MORT ET ANGOISE La tristesse, le pessimisme et le découragement",
    "themes": [
     "Les maladies graves / Le sommeil et les rêves/Les pouvoirs occultes ignorés",
     "Les transformations de la vie et la régénération;",
@@ -782,7 +782,7 @@
    "num": 9,
    "romain": "IX",
    "titre": "CHEMIN -FEU",
-   "description": "IX=FIM FEU/SUD : VOYAGES, Les Fortunes mineures - La gloire - Le succès ponctuel",
+   "description": "9=FIM FEU/SUD : VOYAGES, Les Fortunes mineures - La gloire - Le succès ponctuel",
    "themes": [
     "Evolution spirituelle et intellectuelle -La philosophie et la religion",
     "Aspirations supérieures / Connaissances divinatoires et occultes",
@@ -797,7 +797,7 @@
    "num": 10,
    "romain": "X",
    "titre": "POUVOIR - TERRE",
-   "description": "X=3MF-TERRE/OUEST : VICTOIRE, PUISSANCE ET AUTORITE La prison, la solitude, les obstacles et l'envoutement",
+   "description": "10=3MF-TERRE/OUEST : VICTOIRE, PUISSANCE ET AUTORITE La prison, la solitude, les obstacles et l'envoutement",
    "themes": [
     "Ses ambitions, sa carrière ou Profession - son pouvoir - sa réussite sociale - sa gloire , son hérédité maternelle",
     "Les occupations qui correspondent aux aspirations du sujet",
@@ -812,7 +812,7 @@
    "num": 11,
    "romain": "XI",
    "titre": "ESPOIR -AIR",
-   "description": "XI=7BF-TERRE/OUEST: MAISON DE LA TUTELLE ET PROTECTION DESGRANDS HUMBLES Les réunions, les rencontres et les échanges",
+   "description": "11=7BF-TERRE/OUEST: MAISON DE LA TUTELLE ET PROTECTION DESGRANDS HUMBLES Les réunions, les rencontres et les échanges",
    "themes": [
     "Les amis de soutien et de protection.",
     "L'expérience et l'attitude du sujet envers ses relations",
@@ -827,7 +827,7 @@
    "num": 12,
    "romain": "XII",
    "titre": "MECHANCETE - EAU",
-   "description": "XII=1BF- FEU/SUD: MAISON DES ENNEMIS, Le bonheur et l'épanouissement",
+   "description": "12=1BF- FEU/SUD: MAISON DES ENNEMIS, Le bonheur et l'épanouissement",
    "themes": [
     "Les maladies graves ou incurables, Les Interventions chirurgicales et les hospitalisations",
     "La perte de la liberté , l'exile - Les accidents - Le renoncement",
@@ -842,7 +842,7 @@
    "num": 13,
    "romain": "XIII",
    "titre": "COUCHE - FEU",
-   "description": "XIII TD=1MF TERRE/OUEST Renseignement divers CHUTE-DECLIN-MENSONGE",
+   "description": "13 TD=1MF TERRE/OUEST Renseignement divers CHUTE-DECLIN-MENSONGE",
    "themes": [
     "Le consultant en tant qu'homme privé",
     "Le passé du consultant",
@@ -856,7 +856,7 @@
    "num": 14,
    "romain": "XIV",
    "titre": "RICHESSE - TERRE",
-   "description": "XIV TG= 6BF EAU/NORD : Renseignments divers , LA FILLE",
+   "description": "14 TG= 6BF EAU/NORD : Renseignments divers , LA FILLE",
    "themes": [
     "La douceur, la beauté, la bonté, l'harmonie, la joie",
     "L'avenir du consultant",
@@ -871,7 +871,7 @@
    "num": 15,
    "romain": "XV",
    "titre": "CLARTE - AIR",
-   "description": "XV = 2BF-AIR/EST : MAISON DU JUGE: Acquisition et croissance matérielle",
+   "description": "15 = 2BF-AIR/EST : MAISON DU JUGE: Acquisition et croissance matérielle",
    "themes": [
     "Acquisition de gains de toutes sortes.",
     "Juge : Le juge, l'acquissition, la croissance matérielle"
@@ -884,7 +884,7 @@
    "num": 16,
    "romain": "XVI",
    "titre": "FIN -EAU",
-   "description": "XVI=FIC-EAU/NORD:MAISON NOUVELLES TTES NATURES LE PEUBLE",
+   "description": "16=FIC-EAU/NORD:MAISON NOUVELLES TTES NATURES LE PEUBLE",
    "themes": [
     "Rassemblment, foule, la stabilité",
     "Nouvelles de toute nature"

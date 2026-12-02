@@ -12,6 +12,8 @@ data class Figure(
     val mois: String,
     val jour: String,
     val element: String,
+    /** Élément en français (FEU, AIR, EAU, TERRE), sert aux couleurs. */
+    val elementCode: String,
     val signe: String,
     val nomDivin: String,
     val resume: String,
@@ -46,30 +48,52 @@ class Donnees(val figures: List<Figure>, val maisons: List<Maison>) {
     fun maison(num: Int) = maisons[num - 1]
 
     companion object {
-        @Volatile private var instance: Donnees? = null
+        private val cache = mutableMapOf<String, Donnees>()
 
-        fun get(context: Context): Donnees = instance ?: synchronized(this) {
-            instance ?: charger(context).also { instance = it }
+        fun get(context: Context): Donnees = synchronized(this) {
+            val langue = Langue.courante(context)
+            cache.getOrPut(langue) { charger(context, langue) }.also { derniere = it }
         }
 
-        /** Nom latin de la figure, si les données sont déjà chargées. */
+        @Volatile private var derniere: Donnees? = null
+
+        /** Nom de la figure, si les données sont déjà chargées. */
         fun figureLatinSiDispo(l: Lignes): String =
-            instance?.figure(Geomancie.numero(l))?.latin ?: ""
+            derniere?.figure(Geomancie.numero(l))?.latin ?: ""
 
         private fun JSONArray.strings() = List(length()) { getString(it) }
 
-        private fun charger(context: Context): Donnees {
-            val txt = context.assets.open("geomancie.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val root = JSONObject(txt)
+        private fun lire(context: Context, nom: String): JSONObject? = runCatching {
+            JSONObject(context.assets.open(nom).bufferedReader(Charsets.UTF_8).use { it.readText() })
+        }.getOrNull()
+
+        /** Remplace les champs de `base` par ceux de `trad` quand ils existent et ne sont pas vides. */
+        private fun fusion(base: JSONObject, trad: JSONObject?) {
+            if (trad == null) return
+            trad.keys().forEach { k ->
+                val v = trad.get(k)
+                val vide = (v is String && v.isBlank()) || (v is JSONArray && v.length() == 0)
+                if (!vide) base.put(k, v)
+            }
+        }
+
+        private fun charger(context: Context, langue: String): Donnees {
+            val root = lire(context, "geomancie.json")!!
+            val trad = if (langue == "fr") null else lire(context, "geomancie_$langue.json")
+            val tf = trad?.optJSONObject("figures")
+            val tm = trad?.optJSONObject("maisons")
             val figs = root.getJSONArray("figures").let { a ->
                 List(a.length()) { i ->
                     val o = a.getJSONObject(i)
+                    val elementCode = o.getString("element")
+                    fusion(o, tf?.optJSONObject(o.getInt("num").toString()))
                     Figure(
                         num = o.getInt("num"), code = o.getString("code"),
                         latin = o.getString("latin"), nom = o.getString("nom"),
                         mois = o.getString("mois"), jour = o.getString("jour"),
-                        element = o.getString("element"), signe = o.getString("signe"),
-                        nomDivin = o.getString("nomDivin"), resume = o.getString("resume"),
+                        element = o.getString("element"), elementCode = elementCode,
+                        signe = o.getString("signe"),
+                        nomDivin = o.getString("nomDivin"), resume = o.optString("resume"),
                         pensee = o.getString("pensee"), sens = o.getString("sens"),
                         temperament = o.getString("temperament"), influence = o.getString("influence"),
                         sacrifices = o.getString("sacrifices"), arbres = o.getString("arbres"),
@@ -82,6 +106,7 @@ class Donnees(val figures: List<Figure>, val maisons: List<Maison>) {
             val maisons = root.getJSONArray("maisons").let { a ->
                 List(a.length()) { i ->
                     val o = a.getJSONObject(i)
+                    fusion(o, tm?.optJSONObject(o.getInt("num").toString()))
                     Maison(
                         num = o.getInt("num"), romain = o.getString("romain"), nom = o.getString("nom"),
                         titre = o.getString("titre"), description = o.getString("description"),

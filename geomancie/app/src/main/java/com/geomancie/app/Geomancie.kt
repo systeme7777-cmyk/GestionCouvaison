@@ -56,5 +56,14 @@ object Geomancie {
     fun hasard(rnd: kotlin.random.Random = kotlin.random.Random.Default): List<Lignes> =
         List(4) { List(4) { rnd.nextInt(1, 3) } }
 
-    val ROMAINS = listOf("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI")
+    /**
+     * Numérotation des 16 figures : on commence à numéroter à partir de la maison
+     * de la première figure. La figure de la maison 1 porte le numéro n : la maison n
+     * reçoit le numéro 1, la maison n+1 le numéro 2, etc., en revenant à la maison 1 après la 16.
+     * Retourne, pour chaque maison h (index h-1), le numéro qui lui est donné.
+     */
+    fun numerotation(figures: List<Int>): List<Int> {
+        val depart = figures[0]
+        return (1..16).map { h -> ((h - depart + 16) % 16) + 1 }
+    }
 }

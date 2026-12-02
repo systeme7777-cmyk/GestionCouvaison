@@ -44,6 +44,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,6 +60,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
+import com.geomancie.app.Langue
+import com.geomancie.app.R
 import com.geomancie.app.Consultation
 import com.geomancie.app.Donnees
 import com.geomancie.app.Figure
@@ -75,6 +81,8 @@ import java.util.Locale
 @Composable
 fun EcranAccueil(
     nbConsultations: Int,
+    langue: String,
+    onLangue: (String) -> Unit,
     onTirage: () -> Unit,
     onHistorique: () -> Unit,
     onFigures: () -> Unit,
@@ -92,7 +100,9 @@ fun EcranAccueil(
             .padding(horizontal = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(36.dp))
+        Spacer(Modifier.height(14.dp))
+        SelecteurLangue(langue, onLangue)
+        Spacer(Modifier.height(18.dp))
         Box(
             Modifier
                 .size(150.dp)
@@ -111,25 +121,25 @@ fun EcranAccueil(
             }
         }
         Spacer(Modifier.height(26.dp))
-        Text("Géomancie", style = MaterialTheme.typography.displaySmall, color = Couleurs.Or)
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, color = Couleurs.Or)
         Spacer(Modifier.height(6.dp))
         Text(
-            "L'art du sable — d'après la méthode de Telly Aldiouma",
+            stringResource(R.string.accueil_sous_titre),
             style = MaterialTheme.typography.bodyMedium,
             color = Couleurs.Texte2,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(36.dp))
 
-        CarteMenu("Nouveau tirage", "Tracez les 4 Mères et révélez le thème", "✦", onTirage)
+        CarteMenu(stringResource(R.string.menu_tirage), stringResource(R.string.menu_tirage_sous), "✦", onTirage)
         Spacer(Modifier.height(14.dp))
         CarteMenu(
-            "Consultations",
-            if (nbConsultations == 0) "Aucune consultation enregistrée" else "$nbConsultations consultation(s) enregistrée(s)",
+            stringResource(R.string.menu_consultations),
+            if (nbConsultations == 0) stringResource(R.string.consultations_aucune) else stringResource(R.string.consultations_nb, nbConsultations),
             "☾", onHistorique,
         )
         Spacer(Modifier.height(14.dp))
-        CarteMenu("Les 16 figures", "Sens, correspondances et pratiques", "◈", onFigures)
+        CarteMenu(stringResource(R.string.menu_figures), stringResource(R.string.menu_figures_sous), "◈", onFigures)
         Spacer(Modifier.height(30.dp))
     }
 }
@@ -147,7 +157,7 @@ private fun CarteMenu(titre: String, sous: String, symbole: String, onClick: () 
                 Text(titre, style = MaterialTheme.typography.titleLarge, color = Couleurs.Sable)
                 Text(sous, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2)
             }
-            Text("›", style = MaterialTheme.typography.headlineSmall, color = Couleurs.Or)
+            Text(chevron(), style = MaterialTheme.typography.headlineSmall, color = Couleurs.Or)
         }
     }
 }
@@ -164,29 +174,30 @@ fun EcranTirage(onRetour: () -> Unit, onReveler: (client: String, question: Stri
     val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-        BarreHaut("Nouveau tirage", onRetour)
+        BarreHaut(stringResource(R.string.menu_tirage), onRetour)
         Column(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp),
         ) {
-            ChampTexte(client, { client = it }, "Nom du consultant")
+            ChampTexte(client, { client = it }, stringResource(R.string.champ_client))
             Spacer(Modifier.height(10.dp))
-            ChampTexte(question, { question = it }, "Question posée (facultatif)")
+            ChampTexte(question, { question = it }, stringResource(R.string.champ_question))
 
-            TitreSection("Les quatre Mères")
+            TitreSection(stringResource(R.string.meres_titre))
             Text(
-                "Touchez une ligne pour passer d'un point à deux points.",
+                stringResource(R.string.meres_aide),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Couleurs.Texte2,
             )
             Spacer(Modifier.height(14.dp))
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 // Libellés des lignes, alignés sur les lignes de points
-                Column(Modifier.width(46.dp)) {
+                Column(Modifier.width(50.dp)) {
                     Spacer(Modifier.height(10.dp + ENTETE_MERE + 6.dp))
-                    listOf("Tête", "Cou", "Ventre", "Pieds").forEach { s ->
+                    listOf(R.string.ligne_tete, R.string.ligne_cou, R.string.ligne_ventre, R.string.ligne_pieds).map { stringResource(it) }.forEach { s ->
                         Box(Modifier.height(LIGNE_MERE), contentAlignment = Alignment.CenterStart) {
                             Text(s, style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
                         }
@@ -202,8 +213,9 @@ fun EcranTirage(onRetour: () -> Unit, onReveler: (client: String, question: Stri
                     )
                 }
             }
+            }
             Spacer(Modifier.height(22.dp))
-            BoutonOr("Tirer au hasard", Modifier.fillMaxWidth(), plein = false) {
+            BoutonOr(stringResource(R.string.hasard), Modifier.fillMaxWidth(), plein = false) {
                 if (melange) return@BoutonOr
                 melange = true
                 scope.launch {
@@ -218,7 +230,7 @@ fun EcranTirage(onRetour: () -> Unit, onReveler: (client: String, question: Stri
             Spacer(Modifier.height(24.dp))
         }
         BoutonOr(
-            "Révéler le thème",
+            stringResource(R.string.reveler),
             Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
         ) {
             if (!melange) onReveler(client.trim(), question.trim(), meres.map { it.toList() })
@@ -262,8 +274,8 @@ private fun MereEditable(numero: Int, lignes: List<Int>, modifier: Modifier, onT
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.height(ENTETE_MERE), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(Geomancie.ROMAINS[numero - 1], style = MaterialTheme.typography.titleMedium, color = Couleurs.Or)
-            Text("Mère", style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
+            Text("$numero", style = MaterialTheme.typography.titleMedium, color = Couleurs.Or)
+            Text(stringResource(R.string.mere), style = MaterialTheme.typography.labelSmall, color = Couleurs.Texte2)
         }
         Spacer(Modifier.height(6.dp))
         lignes.forEachIndexed { l, n ->
@@ -298,7 +310,7 @@ private fun MereEditable(numero: Int, lignes: List<Int>, modifier: Modifier, onT
 @Composable
 fun EcranFigures(donnees: Donnees, onRetour: () -> Unit, onFigure: (Int) -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        BarreHaut("Les 16 figures", onRetour)
+        BarreHaut(stringResource(R.string.menu_figures), onRetour)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp, top = 4.dp),
@@ -313,7 +325,7 @@ fun EcranFigures(donnees: Donnees, onRetour: () -> Unit, onFigure: (Int) -> Unit
 
 @Composable
 private fun CarteFigure(f: Figure, onClick: () -> Unit) {
-    val c = Couleurs.element(f.element)
+    val c = Couleurs.element(f.elementCode)
     Carte(Modifier.fillMaxWidth(), onClick = onClick, bordure = c.copy(alpha = 0.35f)) {
         Row(verticalAlignment = Alignment.Top) {
             Text("${f.num}", style = MaterialTheme.typography.labelLarge, color = Couleurs.Texte2)
@@ -331,7 +343,7 @@ private fun CarteFigure(f: Figure, onClick: () -> Unit) {
 @Composable
 fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
     val f = donnees.figure(num)
-    val c = Couleurs.element(f.element)
+    val c = Couleurs.element(f.elementCode)
     var maisonOuverte by remember { mutableIntStateOf(-1) }
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -360,7 +372,7 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
         }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
-                TitreSection("Signification")
+                TitreSection(stringResource(R.string.section_signification))
                 Carte(Modifier.fillMaxWidth()) {
                     Text(f.sens, style = MaterialTheme.typography.bodyLarge, color = Couleurs.Sable)
                     if (f.temperament.isNotBlank()) {
@@ -369,30 +381,30 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
                     }
                     if (f.pensee.isNotBlank()) {
                         Spacer(Modifier.height(10.dp))
-                        Text("Pensées : ${f.pensee}", style = MaterialTheme.typography.bodyMedium, color = Couleurs.OrPale)
+                        Text(stringResource(R.string.pensees, f.pensee), style = MaterialTheme.typography.bodyMedium, color = Couleurs.OrPale)
                     }
                 }
-                TitreSection("Correspondances")
+                TitreSection(stringResource(R.string.section_correspondances))
                 Carte(Modifier.fillMaxWidth()) {
                     Row {
-                        Info("Jour", f.jour, Modifier.weight(1f))
-                        Info("Mois", f.mois, Modifier.weight(1f))
+                        Info(stringResource(R.string.jour), f.jour, Modifier.weight(1f))
+                        Info(stringResource(R.string.mois), f.mois, Modifier.weight(1f))
                     }
                     Row {
-                        Info("Nom divin", f.nomDivin, Modifier.weight(1f))
-                        Info("Métal", f.metaux, Modifier.weight(1f))
+                        Info(stringResource(R.string.nom_divin), f.nomDivin, Modifier.weight(1f))
+                        Info(stringResource(R.string.metal), f.metaux, Modifier.weight(1f))
                     }
-                    Info("Influence (Max – Moy – Min)", f.influence)
-                    Info("Plantes", f.plantes)
-                    Info("Code", f.code.map { if (it == '1') "•" else "••" }.joinToString("  "))
+                    Info(stringResource(R.string.influence), f.influence)
+                    Info(stringResource(R.string.plantes), f.plantes)
+                    Info(stringResource(R.string.code), f.code.map { if (it == '1') "•" else "••" }.joinToString("  "))
                 }
-                TitreSection("Pratique")
+                TitreSection(stringResource(R.string.section_pratique))
                 Carte(Modifier.fillMaxWidth()) {
-                    Info("Sacrifices", f.sacrifices)
-                    Info("Arbres", f.arbres)
-                    Info("Sacrifices pour maladies", f.sacrificesMaladies)
+                    Info(stringResource(R.string.sacrifices), f.sacrifices)
+                    Info(stringResource(R.string.arbres), f.arbres)
+                    Info(stringResource(R.string.sacrifices_maladies), f.sacrificesMaladies)
                 }
-                TitreSection("Dans les 16 maisons")
+                TitreSection(stringResource(R.string.section_dans_maisons))
             }
         }
         items(16) { i ->
@@ -404,7 +416,7 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
                 padding = 14.dp,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(m.romain, style = MaterialTheme.typography.titleMedium, color = Couleurs.Or, modifier = Modifier.width(48.dp))
+                    Text("${m.num}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Or, modifier = Modifier.width(40.dp))
                     Text(m.nom, style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable, modifier = Modifier.weight(1f))
                     Text(if (ouverte) "−" else "+", color = Couleurs.Or, style = MaterialTheme.typography.titleLarge)
                 }
@@ -419,8 +431,7 @@ fun EcranFigure(donnees: Donnees, num: Int, onRetour: () -> Unit) {
 
 // ---------------------------------------------------------------- Historique
 
-private val formatDate = SimpleDateFormat("d MMM yyyy · HH:mm", Locale.FRENCH)
-fun dateTexte(t: Long): String = formatDate.format(Date(t))
+fun dateTexte(t: Long): String = SimpleDateFormat("d MMM yyyy · HH:mm", Locale.getDefault()).format(Date(t))
 
 @Composable
 fun EcranHistorique(
@@ -432,11 +443,11 @@ fun EcranHistorique(
 ) {
     var aSupprimer by remember { mutableStateOf<Consultation?>(null) }
     Column(Modifier.fillMaxSize()) {
-        BarreHaut("Consultations", onRetour)
+        BarreHaut(stringResource(R.string.menu_consultations), onRetour)
         if (items.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
-                    "Aucune consultation pour l'instant.\nFaites un premier tirage.",
+                    stringResource(R.string.historique_vide),
                     color = Couleurs.Texte2, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
                 )
             }
@@ -453,17 +464,17 @@ fun EcranHistorique(
                             FigurePoints(juge, point = 7.dp)
                             Spacer(Modifier.width(16.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(c.client.ifBlank { "Consultant anonyme" }, style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable)
+                                Text(c.client.ifBlank { stringResource(R.string.anonyme) }, style = MaterialTheme.typography.titleMedium, color = Couleurs.Sable)
                                 if (c.question.isNotBlank()) {
                                     Text(c.question, style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 }
                                 Text(
-                                    "${dateTexte(c.date)} · Juge : ${donnees.figure(Geomancie.numero(juge)).latin}",
+                                    dateTexte(c.date) + " · " + stringResource(R.string.juge_court, donnees.figure(Geomancie.numero(juge)).latin),
                                     style = MaterialTheme.typography.labelSmall, color = Couleurs.Or,
                                 )
                             }
                             IconButton(onClick = { aSupprimer = c }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "Supprimer", tint = Couleurs.Texte2)
+                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.supprimer), tint = Couleurs.Texte2)
                             }
                         }
                     }
@@ -474,11 +485,39 @@ fun EcranHistorique(
     aSupprimer?.let { c ->
         AlertDialog(
             onDismissRequest = { aSupprimer = null },
-            title = { Text("Supprimer la consultation ?") },
-            text = { Text("La consultation de ${c.client.ifBlank { "ce consultant" }} sera effacée.") },
-            confirmButton = { TextButton(onClick = { onSupprimer(c); aSupprimer = null }) { Text("Supprimer") } },
-            dismissButton = { TextButton(onClick = { aSupprimer = null }) { Text("Annuler") } },
+            title = { Text(stringResource(R.string.supprimer_titre)) },
+            text = { Text(stringResource(R.string.supprimer_texte, c.client.ifBlank { stringResource(R.string.ce_consultant) })) },
+            confirmButton = { TextButton(onClick = { onSupprimer(c); aSupprimer = null }) { Text(stringResource(R.string.supprimer)) } },
+            dismissButton = { TextButton(onClick = { aSupprimer = null }) { Text(stringResource(R.string.annuler)) } },
             containerColor = Couleurs.Nuit2,
         )
+    }
+}
+
+@Composable
+fun chevron(): String = if (LocalLayoutDirection.current == LayoutDirection.Rtl) "‹" else "›"
+
+@Composable
+private fun SelecteurLangue(langue: String, onLangue: (String) -> Unit) {
+    Row(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .border(1.dp, Couleurs.Bordure, RoundedCornerShape(50))
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Langue.DISPONIBLES.forEach { (code, nom) ->
+            val actif = code == langue
+            Text(
+                nom,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (actif) Couleurs.Nuit else Couleurs.Texte2,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (actif) Couleurs.Or else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable { if (!actif) onLangue(code) }
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+            )
+        }
     }
 }

@@ -38,6 +38,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.geomancie.app.R
 import com.geomancie.app.Lignes
 import kotlin.random.Random
 
@@ -152,7 +154,7 @@ fun BarreHaut(titre: String, onRetour: () -> Unit, actions: @Composable () -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onRetour) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Couleurs.Or)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.retour), tint = Couleurs.Or)
         }
         Text(
             titre,

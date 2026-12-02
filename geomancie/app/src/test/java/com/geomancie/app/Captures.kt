@@ -9,7 +9,7 @@ import org.junit.Test
 
 class Captures {
     @get:Rule
-    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5, maxPercentDifference = 100.0)
+    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(locale = "fr"), maxPercentDifference = 100.0)
 
     private fun shot(name: String, content: @Composable () -> Unit) =
         paparazzi.snapshot(name) { GeomancieTheme { FondEtoile { content() } } }
@@ -17,7 +17,7 @@ class Captures {
     private val consult = Consultation(1, 1764676800000, "Mamadou Keita", "Mon projet de commerce va-t-il réussir ?",
         listOf(listOf(2, 2, 2, 1), listOf(2, 1, 2, 2), listOf(2, 1, 1, 1), listOf(1, 2, 2, 2)))
 
-    @Test fun accueil() = shot("accueil") { EcranAccueil(3, {}, {}, {}) }
+    @Test fun accueil() = shot("accueil") { EcranAccueil(3, "fr", {}, {}, {}, {}) }
     @Test fun tirage() = shot("tirage") { EcranTirage({}) { _, _, _ -> } }
     @Test fun figures() = shot("figures") { EcranFigures(Donnees.get(paparazzi.context), {}, {}) }
     @Test fun figure() = shot("figure") { EcranFigure(Donnees.get(paparazzi.context), 12, {}) }
@@ -29,9 +29,55 @@ class Captures {
         EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false,
             etatListe = androidx.compose.foundation.lazy.rememberLazyListState(6)) {}
     }
+    @Test fun numerotation() = shot("numerotation") {
+        EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, numerotationInitiale = true) {}
+    }
+    @Test fun numerotationListe() = shot("numerotation_liste") {
+        EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false, numerotationInitiale = true,
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(4)) {}
+    }
     @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consult, {}, animer = false) {} }
     @Test fun historique() = shot("historique") {
         EcranHistorique(listOf(consult, consult.copy(id = 2, client = "Awa Diallo", question = "Mariage")), Donnees.get(paparazzi.context), {}, {}, {})
     }
 }
 
+
+private val consultTest = Consultation(1, 1764676800000, "Mamadou Keita", "?",
+    listOf(listOf(2, 2, 2, 1), listOf(2, 1, 2, 2), listOf(2, 1, 1, 1), listOf(1, 2, 2, 2)))
+
+class CapturesArabe {
+    @get:Rule
+    val paparazzi = Paparazzi(
+        deviceConfig = DeviceConfig.PIXEL_5.copy(locale = "ar", layoutDirection = com.android.resources.LayoutDirection.RTL),
+        maxPercentDifference = 100.0,
+    )
+    private fun shot(name: String, content: @Composable () -> Unit) =
+        paparazzi.snapshot(name) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl
+            ) { GeomancieTheme { FondEtoile { content() } } }
+        }
+
+    @Test fun accueil() = shot("accueil") { EcranAccueil(0, "ar", {}, {}, {}, {}) }
+    @Test fun lecture() = shot("lecture") { EcranLecture(Donnees.get(paparazzi.context), consultTest, {}, animer = false) {} }
+    @Test fun maisons() = shot("maisons") {
+        EcranLecture(Donnees.get(paparazzi.context), consultTest, {}, animer = false,
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(6)) {}
+    }
+    @Test fun figure() = shot("figure") { EcranFigure(Donnees.get(paparazzi.context), 15, {}) }
+    @Test fun tirage() = shot("tirage") { EcranTirage({}) { _, _, _ -> } }
+}
+
+class CapturesAnglais {
+    @get:Rule
+    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(locale = "en"), maxPercentDifference = 100.0)
+    private fun shot(name: String, content: @Composable () -> Unit) =
+        paparazzi.snapshot(name) { GeomancieTheme { FondEtoile { content() } } }
+
+    @Test fun synthese() = shot("synthese") {
+        EcranLecture(Donnees.get(paparazzi.context), consultTest, {}, animer = false,
+            etatListe = androidx.compose.foundation.lazy.rememberLazyListState(3)) {}
+    }
+    @Test fun tirage() = shot("tirage") { EcranTirage({}) { _, _, _ -> } }
+}

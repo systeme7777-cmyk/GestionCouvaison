@@ -12,9 +12,13 @@ Application Android de géomancie (l'art du sable), construite à partir du fich
 - **Les 16 maisons** : sens de chaque figure dans chaque maison (table 16 × 16 de l'Excel).
 - **Les 16 figures** : signification, correspondances (jour, mois, nom divin, métal…), sacrifices et arbres.
 - **Consultations** : historique enregistré sur le téléphone.
+- **Numérotation** : bouton sur le thème. On numérote à partir de la maison de la première figure
+  (la figure de la maison 1 porte le n° n → la maison n reçoit le n° 1, puis on continue en tournant).
+- **Langues** : français, anglais et arabe (sélecteur sur l'accueil, affichage de droite à gauche en arabe).
 
 ## Structure
-- `app/src/main/assets/geomancie.json` : toutes les données extraites de l'Excel.
+- `app/src/main/assets/geomancie.json` : toutes les données extraites de l'Excel (français).
+- `geomancie_en.json`, `geomancie_ar.json` : traductions (générées depuis `traductions/`).
 - `Geomancie.kt` : calcul du bouclier. `Interpretation.kt` : règles de lecture.
 - `ui/` : écrans (Jetpack Compose).
 

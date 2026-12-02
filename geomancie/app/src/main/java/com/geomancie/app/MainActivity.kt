@@ -35,6 +35,10 @@ sealed interface Ecran {
 }
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Langue.appliquer(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -61,6 +65,8 @@ class MainActivity : ComponentActivity() {
                         when (ecran) {
                             Ecran.Accueil -> EcranAccueil(
                                 nbConsultations = consultations.size,
+                                langue = Langue.courante(this@MainActivity),
+                                onLangue = { Langue.choisir(this@MainActivity, it); recreate() },
                                 onTirage = { aller(Ecran.Tirage) },
                                 onHistorique = { aller(Ecran.Historique) },
                                 onFigures = { aller(Ecran.Figures) },
