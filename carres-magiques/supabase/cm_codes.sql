@@ -21,3 +21,10 @@ begin
 end; $$;
 revoke execute on function public.cm_activer(text, text) from public, authenticated;
 grant execute on function public.cm_activer(text, text) to anon;
+
+-- ===== Freemium : téléphones débloqués après paiement =====
+-- cm_licences(device = identifiant court de 8 caractères affiché par l'application)
+-- cm_config('pin_vendeur_sha256') = sha256('CMV|' || PIN vendeur) — le PIN lui-même n'est stocké nulle part.
+-- cm_statut(p_device) → booléen ; cm_vendeur_activer(p_pin, p_device) → 'ok' | 'pin' | 'format' ;
+-- cm_code_licence(p_id, p_device_long, p_device) → active un code et enregistre le téléphone.
+-- (voir la migration « cm_licences_freemium » appliquée sur le projet Gestion Couvaison)

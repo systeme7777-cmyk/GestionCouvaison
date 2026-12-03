@@ -1,4 +1,5 @@
-/* Activation : chaque code n'active qu'un seul téléphone (vérifié en ligne sur Supabase).
+/* Freemium : 3 khawatim gratuits, les autres se débloquent après paiement (téléphone activé sur Supabase)
+   ou avec un code d'activation (un code = un seul téléphone).
    Seules les empreintes SHA-256 des codes sont stockées ici. */
 (function(){
 const PEPPER="GIGABYTES-ANSAR|v1|";
@@ -24,40 +25,57 @@ function sha256(str){
   return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
 }
 window.__sha256=sha256;
-const KEY="cm-activation", USED="cm-codes-utilises";
+const KEY="cm-activation", USED="cm-codes-utilises", LIC="cm-licence";
+const GRATUITS=new Set(["home","c1","c2","c3"]);
+const WHATSAPP="221786870707";
+const SB="https://brjygurugytgfbhioxkw.supabase.co/rest/v1/rpc/";
+const SB_KEY="sb_publishable_oeLV_qL2oOWBk8ywLyMYzQ_8aqYXHmo";
 function get(k){try{return localStorage.getItem(k);}catch(_){return null;}}
 function set(k,v){try{localStorage.setItem(k,v);}catch(_){}}
-const gate=document.getElementById("gate");
-function unlock(){ document.documentElement.classList.remove("locked"); gate.hidden=true; }
-const act=get(KEY);
-if(act && CODES.has(act)) { unlock(); return; }
-document.documentElement.classList.add("locked"); gate.hidden=false;
-const inp=document.getElementById("gate-code"), err=document.getElementById("gate-err"), btn=document.getElementById("gate-go");
-inp.addEventListener("input",()=>{
-  let v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12);
-  inp.value=v.replace(/(.{4})(?=.)/g,"$1-"); err.textContent="";
-});
-/* Vérification en ligne sur Supabase : chaque code ne peut activer qu'UN seul téléphone.
-   Le serveur ne reçoit qu'une empreinte du code (jamais le code lui-même). */
-const SB_URL="https://brjygurugytgfbhioxkw.supabase.co/rest/v1/rpc/cm_activer";
-const SB_KEY="sb_publishable_oeLV_qL2oOWBk8ywLyMYzQ_8aqYXHmo";
-function deviceId(){
-  try{ if(window.CMAndroid&&CMAndroid.deviceId){ const d=CMAndroid.deviceId(); if(d) return "a:"+d; } }catch(_){}
+const $=id=>document.getElementById(id);
+
+/* Identifiants du téléphone : long (ANDROID_ID) pour les codes, court (8 caractères) pour le paiement */
+function androidId(){ try{ if(window.CMAndroid&&CMAndroid.deviceId){ const d=CMAndroid.deviceId(); if(d) return d; } }catch(_){} return ""; }
+function deviceLong(){
+  const a=androidId(); if(a) return "a:"+a;
   let d=get("cm-device");
   if(!d){ d="w:"+Array.from({length:16},()=>"0123456789abcdef"[Math.floor(Math.random()*16)]).join(""); set("cm-device",d); }
   return d;
 }
-async function verifierEnLigne(raw){
-  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),15000);
-  try{
-    const r=await fetch(SB_URL,{method:"POST",signal:ctrl.signal,
-      headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({p_id:sha256("GIGABYTES-ANSAR|used|v1|"+raw),p_device:deviceId()})});
-    if(!r.ok) return "erreur";
-    return await r.json();
-  }catch(_){ return "reseau"; }
-  finally{ clearTimeout(t); }
+const ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function idCourt(){
+  const h=sha256("CMID|"+deviceLong()); let out="";
+  for(let i=0;i<8;i++) out+=ALPHA[parseInt(h.substr(i*2,2),16)%32];
+  return out;
 }
+const ID=idCourt(), ID_AFF=ID.slice(0,4)+"-"+ID.slice(4);
+
+function actif(){ const a=get(KEY); return (a&&CODES.has(a)) || get(LIC)===ID; }
+async function rpc(fn,body){
+  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),15000);
+  try{ const r=await fetch(SB+fn,{method:"POST",signal:ctrl.signal,headers:{"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok) return "erreur"; return await r.json(); }
+  catch(_){ return "reseau"; } finally{ clearTimeout(t); }
+}
+function debloque(){ set(LIC,ID); $("gate").hidden=true; if(window.majVerrous) majVerrous(); }
+
+/* Écran « Débloquer » */
+const msg=$("gate-msg");
+$("gate-id").textContent=ID_AFF;
+$("gate-wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Bonjour, je veux activer Carrés Magiques.\nMon identifiant : "+ID_AFF);
+$("gate-x").addEventListener("click",()=>{ $("gate").hidden=true; });
+async function verifier(silencieux){
+  if(!silencieux){ msg.textContent="Vérification…"; }
+  const r=await rpc("cm_statut",{p_device:ID});
+  if(r===true){ debloque(); return true; }
+  if(!silencieux) msg.textContent = r==="reseau" ? "Connexion internet nécessaire pour vérifier." : "Pas encore activé. Envoie ton identifiant sur WhatsApp, puis réessaie après le paiement.";
+  return false;
+}
+$("gate-chk").addEventListener("click",()=>verifier(false));
+
+/* Code d'activation (un code = un seul téléphone) */
+const inp=$("gate-code"), err=$("gate-err"), btn=$("gate-go");
+inp.addEventListener("input",()=>{ let v=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,12); inp.value=v.replace(/(.{4})(?=.)/g,"$1-"); err.textContent=""; });
 let busy=false;
 async function tryCode(){
   if(busy) return;
@@ -66,9 +84,9 @@ async function tryCode(){
   const h=sha256(PEPPER+raw);
   if(!CODES.has(h)){ err.textContent="Code invalide."; inp.classList.add("shake"); setTimeout(()=>inp.classList.remove("shake"),400); return; }
   busy=true; btn.disabled=true; btn.textContent="Vérification…"; err.textContent="";
-  const res=await verifierEnLigne(raw);
+  const res=await rpc("cm_code_licence",{p_id:sha256("GIGABYTES-ANSAR|used|v1|"+raw),p_device_long:deviceLong(),p_device:ID});
   busy=false; btn.disabled=false; btn.textContent="Activer";
-  if(res==="ok"){ let used=[]; try{used=JSON.parse(get(USED)||"[]");}catch(_){} used.push(h); set(USED,JSON.stringify(used)); set(KEY,h); unlock(); return; }
+  if(res==="ok"){ let used=[]; try{used=JSON.parse(get(USED)||"[]");}catch(_){} used.push(h); set(USED,JSON.stringify(used)); set(KEY,h); debloque(); return; }
   if(res==="deja"){ err.textContent="Ce code a déjà été utilisé sur un autre téléphone."; return; }
   if(res==="invalide"){ err.textContent="Code invalide."; return; }
   if(res==="reseau"){ err.textContent="Connexion internet nécessaire pour activer (une seule fois)."; return; }
@@ -76,4 +94,27 @@ async function tryCode(){
 }
 btn.addEventListener("click",tryCode);
 inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); tryCode(); } });
+
+/* Espace vendeur (5 appuis sur le sceau de l'accueil) */
+const vmsg=$("vd-msg"), vpin=$("vd-pin"), vdev=$("vd-dev");
+vpin.value=get("cm-pin")||"";
+vdev.addEventListener("input",()=>{ let v=vdev.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8); vdev.value=v.replace(/(.{4})(?=.)/,"$1-"); vmsg.textContent=""; });
+$("vd-x").addEventListener("click",()=>{ $("vendeur").hidden=true; });
+$("vd-go").addEventListener("click",async()=>{
+  const d=vdev.value.replace(/[^A-Z0-9]/g,"");
+  if(d.length!==8){ vmsg.textContent="L'identifiant contient 8 caractères."; return; }
+  vmsg.textContent="Activation…";
+  const r=await rpc("cm_vendeur_activer",{p_pin:vpin.value.trim(),p_device:d});
+  if(r==="ok"){ set("cm-pin",vpin.value.trim()); vmsg.textContent="✓ Téléphone "+d.slice(0,4)+"-"+d.slice(4)+" activé. Le client appuie sur « J'ai payé · vérifier »."; vdev.value=""; return; }
+  vmsg.textContent = r==="pin" ? "PIN incorrect." : r==="format" ? "Identifiant invalide." : r==="reseau" ? "Pas de connexion internet." : "Erreur, réessayez.";
+});
+
+window.CM={
+  acces:id=>GRATUITS.has(id||"home")||actif(),
+  ouvrir:()=>{ msg.textContent=""; $("gate").hidden=false; },
+  vendeur:()=>{ vmsg.textContent=""; $("vendeur").hidden=false; },
+  id:ID_AFF
+};
+/* Au démarrage : si le vendeur a déjà activé ce téléphone, il est débloqué automatiquement */
+if(!actif()) verifier(true);
 })();
