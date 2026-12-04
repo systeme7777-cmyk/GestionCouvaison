@@ -91,10 +91,11 @@ let abjadValues = abjadOccidentale;
 const posIndex = {'ا':1,'ب':2,'ج':3,'د':4,'ه':5,'و':6,'ز':7,'ح':8,'ط':9,'ي':10,'ك':11,'ل':12,'م':13,'ن':14,'س':15,'ع':16};
 
 // Regroupement par élément (selon position, carré latin confirmé)
-const feuPos   = [1,8,10,15];
-const terrePos = [2,7,9,16];
-const airPos   = [3,6,12,13];
-const eauPos   = [4,5,11,14];
+// Regroupement par élément selon le cahier (lettres rouges) : نار 1·5·9·13, تراب 2·6·10·14, هواء 3·7·11·15, ماء 4·8·12·16
+const feuPos   = [1,5,9,13];
+const terrePos = [2,6,10,14];
+const airPos   = [3,7,11,15];
+const eauPos   = [4,8,12,16];
 
 // Modèle "Occidentale" (ordre de remplissage des cases, ligne par ligne)
 const occidentaleTemplate = [8,11,14,1, 13,2,7,12, 3,16,9,6, 10,5,4,15];
