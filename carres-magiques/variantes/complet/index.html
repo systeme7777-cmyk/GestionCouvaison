@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carrés Magiques</title>
+<meta name="description" content="Calcul de trois carrés magiques à partir d'un nombre.">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Amiri Quran";src:url("fonts/amiri-quran.woff2") format("woff2");font-display:swap}
+:root{
+  --bg:#f3eee3; --card:#fffdf8; --ink:#1b231f; --muted:#6c746e; --line:#e3dccb; --line2:#cfc5ad;
+  --brand:#0f3d2e; --brand2:#17543f; --brand-ink:#ffffff; --gold:#b08a35; --gold-soft:#efe2c2;
+  --accent:#a8322a; --ok:#1d7a47; --bad:#b3332a; --cell:#fffdf8; --cell-empty:#efe8d6; --allah:#a8322a;
+  --gridline:#1b231f; --shadow:0 1px 2px rgba(27,35,31,.06),0 6px 18px rgba(27,35,31,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c110f; --card:#151c19; --ink:#e8ece9; --muted:#97a19b; --line:#25302b; --line2:#34413a;
+    --brand:#0c3326; --brand2:#1a6148; --brand-ink:#ffffff; --gold:#d6b25e; --gold-soft:#2b2617;
+    --accent:#ff8a7d; --ok:#5fd393; --bad:#ff8a7d; --cell:#1a2320; --cell-empty:#111815; --allah:#ff9b8f;
+    --gridline:#7d8a83; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c110f; --card:#151c19; --ink:#e8ece9; --muted:#97a19b; --line:#25302b; --line2:#34413a;
+  --brand:#0c3326; --brand2:#1a6148; --brand-ink:#ffffff; --gold:#d6b25e; --gold-soft:#2b2617;
+  --accent:#ff8a7d; --ok:#5fd393; --bad:#ff8a7d; --cell:#1a2320; --cell-empty:#111815; --allah:#ff9b8f;
+  --gridline:#7d8a83; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.ar{font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif}
+
+/* ---- barre du haut ---- */
+.bar{position:sticky;top:0;z-index:10;color:var(--brand-ink);
+  background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-opacity='.14' stroke-width='1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
+  padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:6px;min-height:62px;
+  box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.bar .back{border:0;background:transparent;color:inherit;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none}
+.bar .back:active{background:rgba(255,255,255,.14)}
+.bar .back[hidden]{display:none}
+.bar .ttl{display:flex;flex-direction:column;min-width:0;padding-left:4px}
+.bar .ttl b{font-size:19px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .ttl b.ar{font-size:23px;line-height:1.2}
+.bar .ttl span{font-size:14px;color:#e3c47a}
+.bar .ttl span:empty{display:none}
+.bar .chip{margin-left:auto;border:1px solid rgba(227,196,122,.6);color:#e3c47a;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:800;flex:none}
+.bar .chip:empty{display:none}
+
+main{max-width:680px;margin:0 auto;padding:16px 16px calc(36px + env(safe-area-inset-bottom))}
+section[hidden]{display:none}
+
+/* ---- tableau de bord ---- */
+.hero{text-align:center;padding:12px 8px 20px}
+.hero .seal{width:78px;height:78px;margin:0 auto 10px;display:block}
+.hero h1{margin:0;font-size:25px;letter-spacing:.3px}
+.hero p{margin:2px 0 0;color:var(--gold);font-size:21px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px 14px 14px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink);font:inherit;overflow:hidden;min-height:148px;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile::after{content:"";position:absolute;right:-34px;bottom:-34px;width:96px;height:96px;border-radius:50%;background:var(--gold-soft);opacity:.6;z-index:0}
+.tile>*{position:relative;z-index:1}
+.tile svg{width:48px;height:48px;flex:none}
+.tile b{font-size:16.5px;line-height:1.25;margin-top:6px}
+.tile .sub{font-size:14px;color:var(--muted)}
+.tile .size{position:absolute;top:12px;right:12px;font-size:11.5px;font-weight:800;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 8px}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;gap:14px;padding:16px}
+.tile.wide .tx{display:flex;flex-direction:column;gap:2px}
+.tile.wide b{margin-top:0}
+
+/* ---- cartes, champs ---- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 12px;font-size:12.5px;text-align:center;color:var(--gold);text-transform:uppercase;letter-spacing:1.3px;font-weight:800}
+.inputs{display:grid;gap:12px}
+.inputs.four{grid-template-columns:1fr 1fr}
+label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.2px}
+input,select,textarea{font:inherit;font-size:20px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line2);background:var(--bg);color:var(--ink);width:100%;font-weight:600}
+textarea{font-size:17px;resize:vertical;font-weight:500}
+select{font-size:17px}
+input[dir=rtl],select[dir=rtl]{font-size:19px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,138,53,.2)}
+.btn{margin-top:14px;width:100%;border:0;border-radius:14px;background:linear-gradient(180deg,var(--brand2),var(--brand));color:var(--brand-ink);font:inherit;font-size:16.5px;font-weight:800;letter-spacing:.3px;padding:15px;cursor:pointer;box-shadow:0 4px 12px rgba(15,61,46,.28)}
+.btn:active{transform:translateY(1px)}
+.err{color:var(--bad);font-size:14px;margin-top:8px;font-weight:600}
+.err:empty{display:none}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--ink);margin:12px 0 0;font-weight:600;flex-direction:row;letter-spacing:0}
+.toggle input{width:20px;height:20px;padding:0;accent-color:var(--brand2);flex:none}
+.seg{display:flex;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:14px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:13px;padding:10px;cursor:pointer;letter-spacing:.8px;text-transform:uppercase;border-radius:10px}
+.seg button.on{background:var(--brand2);color:var(--brand-ink);box-shadow:0 2px 6px rgba(15,61,46,.3)}
+
+/* ---- calculs ---- */
+.steps{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.75;white-space:pre-wrap;margin:0 0 14px;background:var(--bg);border-left:4px solid var(--gold);border-radius:4px 12px 12px 4px;padding:10px 14px;font-weight:600}
+
+/* ---- grilles ---- */
+.grid,.tgrid{display:grid;gap:2px;background:var(--gridline);border:2.5px solid var(--gridline);border-radius:10px;overflow:hidden;margin:2px 0 12px}
+.grid div,.tgrid .cell{background:var(--cell);display:flex;align-items:center;justify-content:center;flex-direction:column;aspect-ratio:1/1;font-weight:800;font-variant-numeric:tabular-nums;padding:2px;text-align:center;line-height:1.1;overflow:hidden}
+.grid div small{font-size:10.5px;font-weight:700;color:var(--accent);margin-top:3px;opacity:.9}
+.grid div.empty{background:var(--cell-empty)}
+.grid div.allah{color:var(--allah);font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-size:min(5vw,24px);background:var(--cell-empty)}
+.tgrid.c5{grid-template-columns:repeat(5,1fr)}
+.tgrid.c4{grid-template-columns:repeat(4,1fr)}
+.tgrid .cell{font-size:min(4.6vw,22px);line-height:1.15}
+.tgrid.small .cell{font-size:min(4vw,18px)}
+.tgrid .cell .letter{color:var(--accent);font-size:min(5.4vw,24px);font-family:"Amiri","Noto Naskh Arabic",serif;line-height:1}
+.tgrid .cell .value{font-size:min(3.4vw,15px);margin-top:3px}
+.tgrid .cell.center,.tgrid .cell.blank{background:var(--cell-empty);color:var(--accent);font-size:min(3.2vw,13px);font-weight:700}
+.tgrid .cell.center .letter{font-size:min(4vw,18px)}
+.tgrid .cell.center .value{font-size:min(3vw,12px);word-break:break-word}
+.framed{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"t t t" "l g r" "b b b";gap:8px;align-items:center}
+.framed .tgrid{grid-area:g;margin:0}
+.side{color:var(--gold);font-weight:700;font-size:18px;text-align:center;font-family:"Amiri","Noto Naskh Arabic",serif}
+.s-top{grid-area:t}.s-bottom{grid-area:b}
+.s-left{grid-area:l;writing-mode:vertical-rl}.s-right{grid-area:r;writing-mode:vertical-rl}
+
+/* ---- résultat ---- */
+.verdict{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;border-radius:999px;padding:6px 12px;margin:0 6px 12px 0}
+.verdict.ok{color:var(--ok);background:rgba(29,122,71,.12)} .verdict.bad{color:var(--bad);background:rgba(179,51,42,.12)}
+.actions{display:flex;gap:10px}
+.actions .btn{margin-top:0;background:transparent;color:var(--ink);border:1.5px solid var(--line2);padding:11px;font-size:14.5px;box-shadow:none}
+.kv{font-size:15px;margin:6px 0;line-height:1.65}
+.kv b{color:var(--gold)}
+.instr{line-height:1.9;font-size:16px}
+.letters,.pairbox{direction:rtl;font-size:21px;letter-spacing:2px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;word-break:break-all;line-height:1.9;text-align:center}
+.pairbox span{display:inline-block;margin:2px 3px;padding:2px 6px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.blocks{display:flex;gap:10px}
+.blocks>div{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;direction:rtl;font-size:21px}
+.blocks .lbl{display:block;font-size:11.5px;color:var(--muted);direction:ltr;margin-bottom:4px;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
+.invoc{font-size:19px;line-height:2.1;white-space:pre-wrap;text-align:right}
+.txt{font-size:15.5px;line-height:1.6;margin:0 0 8px}
+.schema{display:block;max-width:100%;margin:14px auto 0;border-radius:12px}
+#k5-sums,#cp-detailTalib,#cp-detailMatloub,#cp-detailFinal,#zd-nameBlockNote{display:none}
+@media (min-width:560px){ .tiles{grid-template-columns:1fr 1fr 1fr} }
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:#0f3d2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-opacity='.12' stroke-width='1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
+#gate[hidden]{display:none}
+.gate-box{width:100%;max-width:380px;text-align:center;color:#fff}
+.gate-box .seal{width:84px;height:84px;display:block;margin:0 auto 12px}
+.gate-box h1{margin:0;font-size:26px}
+.gate-box p{margin:2px 0 26px;color:#e3c47a;font-size:21px}
+.gate-box label{color:rgba(255,255,255,.75);text-align:left;margin-bottom:6px}
+.gate-box input{text-align:center;letter-spacing:3px;font-size:22px;font-weight:800;background:rgba(255,255,255,.08);border-color:rgba(227,196,122,.5);color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
+.gate-box input::placeholder{color:rgba(255,255,255,.35)}
+.gate-box .err{color:#ffb4a8;min-height:20px}
+.gate-box .btn{background:linear-gradient(180deg,#e3c47a,#b08a35);color:#1b231f;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.sign{margin-top:28px;font-size:11.5px;letter-spacing:3px;font-weight:800;color:#e3c47a;opacity:.85}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.signature{text-align:center;margin:26px 0 6px;font-size:11.5px;letter-spacing:3px;font-weight:800;color:var(--gold)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat span{display:block;font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+.stat b{display:block;font-size:26px;font-variant-numeric:tabular-nums;margin-top:2px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:0 auto 14px}
+.g3 div{aspect-ratio:1/1;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;font-weight:800;font-size:min(7.5vw,32px);font-variant-numeric:tabular-nums}
+.g3 div.mid{background:var(--card);border:2px solid var(--gold);color:var(--brand2)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .g3 div.mid{color:var(--gold)} }
+.frame3{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"t t t" "l g r" "b b b";gap:8px;align-items:center;justify-items:center;border:2px solid var(--gold);border-radius:16px;padding:10px 8px;margin:0 0 14px;background:var(--bg)}
+.frame3 .g3{grid-area:g;margin:0;width:100%}
+.frame3 .v{color:var(--brand2);font-family:"Amiri Quran","Amiri","Noto Naskh Arabic","Traditional Arabic",serif;font-weight:600;font-size:min(4.3vw,19px);line-height:1.9;text-align:center;direction:rtl}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .frame3 .v{color:var(--gold)} }
+.frame3 .vt{grid-area:t}.frame3 .vb{grid-area:b}
+.frame3 .vl{grid-area:l;writing-mode:vertical-rl;transform:rotate(180deg)}
+.frame3 .vr{grid-area:r;writing-mode:vertical-rl}
+.tjrow{display:grid;grid-template-columns:34px 1fr 64px;align-items:center;gap:8px;flex-direction:row}
+.tjrow .tjl{font-size:24px;color:var(--accent);text-align:center;font-weight:700}
+.tjrow input{font-size:18px;padding:10px 12px}
+.tjrow .tjv{text-align:right;font-size:17px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.tgrid .cell .value.base{color:var(--accent)}
+.tjgrp{margin:14px 0 8px;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold)}
+.tjgrp:first-of-type{margin-top:0}
+.mkt{width:100%;border-collapse:collapse;font-size:14.5px}
+.mkt th,.mkt td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+.mkt th{color:var(--accent);font-size:19px;width:56px;text-align:center}
+.mkt td.num{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mkt td.ar{font-size:15px;line-height:1.7}
+.mkt tr.tot th{color:var(--ink);font-size:14px;text-align:left;text-transform:uppercase;letter-spacing:.8px}
+.mkt tr.tot td{color:var(--gold);font-size:20px;border-bottom:0}
+.tgrid .cell .mk-k{font-size:10px;color:var(--muted);margin-top:2px;font-weight:700}
+.tgrid .cell.mk-nar{background:linear-gradient(rgba(179,51,42,.10),rgba(179,51,42,.10)),var(--cell)} .tgrid .cell.mk-hawa{background:linear-gradient(rgba(176,138,53,.16),rgba(176,138,53,.16)),var(--cell)}
+.tgrid .cell .mk-ord{font-size:10px;color:#3d6fb4;font-weight:800;line-height:1}
+.mkhead{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;color:var(--gold);font-weight:700;font-size:15px;margin-bottom:4px}
+.g3 div.coin{color:var(--accent)}
+.g3 div.vide{background:var(--cell-empty)}
+.tgrid .cell .cp-ord{display:block;font-size:min(3vw,12px);font-weight:800;color:var(--accent);margin-top:3px;line-height:1}
+.g3 div small{display:block;font-size:12px;color:var(--accent);font-weight:700;margin-top:2px}
+.g3 div{flex-direction:column}
+.g3.mini{gap:3px;margin:0}
+.g3.mini div{border-radius:8px;font-size:min(3.6vw,15px)}
+.gzrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.gzl{font-size:14.5px;line-height:1.8}
+.gzl.ar{font-size:16.5px}
+.gzl .nm{color:var(--accent);font-weight:700}
+.gzl.tot{font-weight:700}
+.gzl b{color:var(--gold);font-size:16px}
+.gzp th{font-size:13px;color:var(--ink);width:72px;text-align:left}
+.gzp td{font-size:16px;line-height:1.7}
+.mksteps{margin:0;padding-left:22px;font-size:15px;line-height:1.65}
+.mksteps li{margin-bottom:6px}
+.mkv{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.mkv:last-child{border-bottom:0}
+.mkvl{font-size:26px;color:var(--accent);font-weight:700;text-align:center;line-height:1.4}
+.mkv p{margin:0;font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:20px;line-height:2.2;text-align:right}
+.mkv small{display:block;text-align:right;color:var(--gold);font-size:13px}
+#mk-meth[hidden]{display:none}
+#mk .toggle{margin:4px 0 14px}
+.mkrh{text-align:right;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:17px;color:var(--muted);margin-bottom:4px}
+.mkr td{font-size:13.5px}
+.mkr td.mkrn{font-size:20px;font-weight:700;color:var(--brand2);text-align:right;white-space:nowrap}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mkr td.mkrn{color:var(--gold)} }
+#gate .gate-box,#vendeur .gate-box{position:relative;max-height:100%;overflow:auto;padding:24px 4px}
+#vendeur{position:fixed;inset:0;z-index:101;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f3d2e}
+#vendeur[hidden]{display:none}
+.gate-x{position:absolute;top:0;right:0;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+#gate h1,#vendeur h1{font-size:23px;margin:0 0 8px}
+.gate-txt{color:rgba(255,255,255,.8)!important;font-size:15px!important;line-height:1.5;margin:0 0 20px!important}
+.gate-id-l{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:800}
+.gate-id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:34px;font-weight:800;letter-spacing:4px;color:#e3c47a;margin:4px 0 18px;user-select:all}
+.gate-wa{display:block;text-decoration:none;text-align:center;background:linear-gradient(180deg,#2bd16b,#1da851)!important;color:#fff!important}
+.gate-chk{background:transparent!important;border:1.5px solid rgba(227,196,122,.6)!important;color:#e3c47a!important;box-shadow:none!important;margin-top:10px!important}
+.gate-code{margin-top:18px;text-align:left;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px}
+.gate-code summary{cursor:pointer;color:#e3c47a;font-weight:700;font-size:14.5px}
+.gate-code input{margin-top:12px}
+#gate .err,#vendeur .err{color:#ffd9a8;min-height:20px;margin-top:10px}
+.vd-l{color:rgba(255,255,255,.75)!important;text-align:left;margin-top:14px}
+.vd-l input{background:rgba(255,255,255,.08);border-color:rgba(227,196,122,.5);color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px}
+.tile .lock{position:absolute;top:10px;left:12px;font-size:15px;z-index:2;opacity:.85}
+.tile.verrou svg{opacity:.55}
+.tile.verrou b{opacity:.75}
+.kc-seg{flex-wrap:wrap;gap:2px}
+.kc-seg button{flex:1 0 22%;padding:10px 2px;font-size:12.5px;letter-spacing:0}
+.grid.ar div{font-family:"Amiri","Noto Naskh Arabic",serif;font-weight:700}
+#mk-out.sans-ordre .mk-k,#mk-out.sans-ordre .mk-ord{display:none}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+  <div class="gate-box">
+    <button class="gate-x" id="gate-x" aria-label="Fermer">×</button>
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#e3c47a" stroke-width="2.2"><rect x="22" y="22" width="56" height="56" rx="3"/><rect x="22" y="22" width="56" height="56" rx="3" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="15"/></g><circle cx="50" cy="50" r="4" fill="#e3c47a"/></svg>
+    <h1>Débloquer tous les khawatim</h1>
+    <p class="gate-txt">Envoie ton identifiant sur WhatsApp, paie par Wave ou Orange Money, et ton téléphone est activé.</p>
+    <div class="gate-id-l">Ton identifiant</div>
+    <div class="gate-id" id="gate-id">—</div>
+    <a class="btn gate-wa" id="gate-wa" href="#" target="_blank" rel="noopener">Payer et activer sur WhatsApp</a>
+    <button class="btn gate-chk" id="gate-chk">J'ai payé · vérifier</button>
+    <div class="err" id="gate-msg"></div>
+    <details class="gate-code">
+      <summary>J'ai un code d'activation</summary>
+      <input id="gate-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="14">
+      <div class="err" id="gate-err"></div>
+      <button class="btn" id="gate-go">Activer</button>
+    </details>
+    <div class="sign">BY GIGABYTES ANSAR</div>
+  </div>
+</div>
+<div id="vendeur" hidden>
+  <div class="gate-box">
+    <button class="gate-x" id="vd-x" aria-label="Fermer">×</button>
+    <h1>Espace vendeur</h1>
+    <label class="vd-l">PIN vendeur<input id="vd-pin" type="password" autocomplete="off"></label>
+    <label class="vd-l">Identifiant du client<input id="vd-dev" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" maxlength="9"></label>
+    <button class="btn" id="vd-go">Activer ce téléphone</button>
+    <div class="err" id="vd-msg"></div>
+  </div>
+</div>
+<header class="bar">
+  <button class="back" id="back" aria-label="Retour" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="ttl"><b id="bar-title">Carrés Magiques</b><span id="bar-sub" class="ar">الأوفاق والخواتم</span></div>
+  <span class="chip" id="bar-chip"></span>
+</header>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<section id="home">
+  <div class="hero">
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="var(--gold)" stroke-width="2.2"><rect x="22" y="22" width="56" height="56" rx="3"/><rect x="22" y="22" width="56" height="56" rx="3" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="15"/></g><g fill="var(--gold)"><circle cx="50" cy="50" r="4"/></g></svg>
+    <h1>Carrés Magiques</h1>
+    <p class="ar">الأوفاق والخواتم</p>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="signature">BY GIGABYTES ANSAR</div>
+</section>
+<!-- ============ CARRÉ 1 ============ -->
+<section id="c1" hidden>
+  <div class="card">
+    <form class="inputs" data-form="c1">
+      <label>Nombre<input type="number" inputmode="numeric" name="n" value="16807" min="65" required></label>
+    </form>
+    <label class="toggle"><input type="checkbox" data-order="c1" data-lab="c1" checked> Afficher l'ordre de remplissage</label>
+    <button class="btn" data-go="c1">Calculer</button>
+    <div class="err" data-err="c1"></div>
+  </div>
+  <div class="card" data-out="c1"></div>
+</section>
+
+<!-- ============ CARRÉ 2 ============ -->
+<section id="c2" hidden>
+  <div class="card">
+    <form class="inputs" data-form="c2">
+      <label>Nombre<input type="number" inputmode="numeric" name="n" value="1382" min="100" required></label>
+    </form>
+    <label class="toggle"><input type="checkbox" data-order="c2" data-lab="c2" checked> Afficher l'ordre de remplissage</label>
+    <button class="btn" data-go="c2">Calculer</button>
+    <div class="err" data-err="c2"></div>
+  </div>
+  <div class="card" data-out="c2"></div>
+</section>
+
+<!-- ============ CARRÉ 3 ============ -->
+<section id="c3" hidden>
+  <div class="card">
+    <form class="inputs four" data-form="c3">
+      <label>① en bas à gauche<input type="number" inputmode="numeric" name="a1" value="1987" min="4" required></label>
+      <label>② en bas à droite<input type="number" inputmode="numeric" name="a2" value="3855" min="4" required></label>
+      <label>③ en haut à gauche<input type="number" inputmode="numeric" name="a3" value="6553" min="4" required></label>
+      <label>④ en haut à droite<input type="number" inputmode="numeric" name="a4" value="4246" min="4" required></label>
+    </form>
+    <label class="toggle"><input type="checkbox" data-order="c3"> Afficher la formule de chaque case</label>
+    <button class="btn" data-go="c3">Calculer</button>
+    <div class="err" data-err="c3"></div>
+  </div>
+  <div class="card" data-out="c3"></div>
+</section>
+
+<!-- ============ KHATIM 3×3 (Damir / Nom) ============ -->
+<section id="k3" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="k3-occ" class="on">Occidentale</button><button type="button" id="k3-ori">Orientale</button></div>
+    <div class="inputs four">
+      <label>Damir (ضمير)<input type="number" inputmode="numeric" id="k3-damir" value="1652"></label>
+      <label>Nom (اسم)<input type="text" id="k3-nom" value="129" placeholder="129 ou لطيف"></label>
+    </div>
+    <div class="inputs" style="margin-top:12px">
+      <label>Demande (كذا وكذا)<textarea id="k3-demande" dir="rtl" rows="2" placeholder="كذا وكذا"></textarea></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="k3-ordre" checked> Afficher l'ordre de remplissage</label>
+    <div class="err" id="k3-err"></div>
+    <button class="btn" id="k3-go">Calculer</button>
+  </div>
+  <div class="card" id="k3-out" hidden></div>
+</section>
+
+<!-- ============ TIDJANI ============ -->
+<section id="tj" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="tj-occ" class="on">Occidentale</button><button type="button" id="tj-ori">Orientale</button></div>
+    <div class="tjgrp">Verset 1</div>
+    <div class="inputs">
+      <label class="tjrow"><span class="tjl ar">ب</span><input type="text" dir="rtl" id="tj-b0" value="ما عندكم"><span class="tjv" id="tj-v0"></span></label>
+      <label class="tjrow"><span class="tjl ar">د</span><input type="text" dir="rtl" id="tj-b1" value="ينفد"><span class="tjv" id="tj-v1"></span></label>
+      <label class="tjrow"><span class="tjl ar">و</span><input type="text" dir="rtl" id="tj-b2" value="وما عند الله"><span class="tjv" id="tj-v2"></span></label>
+      <label class="tjrow"><span class="tjl ar">ي</span><input type="text" dir="rtl" id="tj-b3" value="باق"><span class="tjv" id="tj-v3"></span></label>
+    </div>
+    <div class="tjgrp">Verset 2</div>
+    <div class="inputs">
+      <label class="tjrow"><span class="tjl ar">ع</span><input type="text" dir="rtl" id="tj-b4" value="إن هذا"><span class="tjv" id="tj-v4"></span></label>
+      <label class="tjrow"><span class="tjl ar">ر</span><input type="text" dir="rtl" id="tj-b5" value="لرزقنا"><span class="tjv" id="tj-v5"></span></label>
+      <label class="tjrow"><span class="tjl ar">ت</span><input type="text" dir="rtl" id="tj-b6" value="ماله"><span class="tjv" id="tj-v6"></span></label>
+      <label class="tjrow"><span class="tjl ar">خ</span><input type="text" dir="rtl" id="tj-b7" value="من نفاد"><span class="tjv" id="tj-v7"></span></label>
+    </div>
+    <div class="inputs four" style="margin-top:12px">
+      <label>Total visé<input type="number" inputmode="numeric" id="tj-cible" value="2156" placeholder="facultatif"></label>
+      <label>Besoin (centre)<input type="text" dir="rtl" id="tj-besoin" placeholder="facultatif"></label>
+    </div>
+    <div class="err" id="tj-err"></div>
+    <button class="btn" id="tj-go">Calculer</button>
+  </div>
+  <div class="card" id="tj-out" hidden></div>
+</section>
+
+<!-- ============ SIRR AL-KHOMS TAHMAN (document du Cheikh Tawati) ============ -->
+<section id="mk" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="mk-occ" class="on">Occidentale</button><button type="button" id="mk-ori">Orientale</button></div>
+    <div class="inputs">
+      <label>Nom (اسم)<input type="text" dir="rtl" id="mk-nom" value="لطيف" placeholder="لطيف"></label>
+      <label>— ou nombre déjà calculé<input type="number" inputmode="numeric" id="mk-num" placeholder="facultatif"></label>
+      <label>Vœu (أشياء)<textarea id="mk-voeu" dir="rtl" rows="2">اللهم اجلب لعبدك مختار صحة وسلاما وطول العمر</textarea></label>
+      <label>— ou valeur du vœu<input type="number" inputmode="numeric" id="mk-voeunum" placeholder="facultatif"></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="mk-ordre" checked> Afficher l'ordre de remplissage</label>
+    <div class="err" id="mk-err"></div>
+    <button class="btn" id="mk-go">Calculer</button>
+  </div>
+  <div id="mk-out" hidden></div>
+  <label class="toggle"><input type="checkbox" id="mk-showmeth" checked> Afficher la méthode de travail</label>
+  <div id="mk-meth">
+    <div class="card">
+      <h3>Méthode de travail · <span class="ar">كيفية الاستعمال</span></h3>
+      <ol class="mksteps">
+        <li>Écrire les <b>5 versets</b> ci-dessous, chacun <b>5 fois</b>.</li>
+        <li>Écrire le <b>khatim</b> (carré final) <b>5 fois</b> aussi.</li>
+        <li>Pour un travail de bien (<bdi class="ar">خير</bdi>), y ajouter les noms des <bdi class="ar">روحانيين</bdi> ; pour un travail contraire (<bdi class="ar">شر</bdi>), les noms des <bdi class="ar">خدام</bdi>.</li>
+        <li>Effacer l'écrit dans de l'eau avec du parfum (<bdi class="ar">محو مع الطيب</bdi>) et s'en laver pendant toute la durée du travail.</li>
+        <li>Écrire le khatim <b>une fois</b> sur une feuille que le demandeur (<bdi class="ar">الطالب</bdi>) garde sur lui.</li>
+        <li><b>Dhikr</b> : réciter le nom (ou les noms, ou les versets) <b>25 fois</b>, le nombre du côté du carré.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Les 5 versets · <span class="ar">تهمان</span></h3>
+      <div class="mkv"><span class="mkvl ar">ت</span><div><p class="ar" dir="rtl">تَبَٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌ</p><small class="ar" dir="rtl">الملك 1</small></div></div>
+      <div class="mkv"><span class="mkvl ar">ه</span><div><p class="ar" dir="rtl">هُوَ ٱلَّذِىٓ أَنزَلَ ٱلسَّكِينَةَ فِى قُلُوبِ ٱلْمُؤْمِنِينَ لِيَزْدَادُوٓا۟ إِيمَٰنًۭا مَّعَ إِيمَٰنِهِمْ ۗ وَلِلَّهِ جُنُودُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۚ وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمًۭا</p><small class="ar" dir="rtl">الفتح 4</small></div></div>
+      <div class="mkv"><span class="mkvl ar">م</span><div><p class="ar" dir="rtl">مَّثَلُ ٱلَّذِينَ يُنفِقُونَ أَمْوَٰلَهُمْ فِى سَبِيلِ ٱللَّهِ كَمَثَلِ حَبَّةٍ أَنۢبَتَتْ سَبْعَ سَنَابِلَ فِى كُلِّ سُنۢبُلَةٍۢ مِّا۟ئَةُ حَبَّةٍۢ ۗ وَٱللَّهُ يُضَٰعِفُ لِمَن يَشَآءُ ۗ وَٱللَّهُ وَٰسِعٌ عَلِيمٌ</p><small class="ar" dir="rtl">البقرة 261</small></div></div>
+      <div class="mkv"><span class="mkvl ar">ا</span><div><p class="ar" dir="rtl">ٱلْحَمْدُ لِلَّهِ ٱلَّذِىٓ أَنزَلَ عَلَىٰ عَبْدِهِ ٱلْكِتَٰبَ وَلَمْ يَجْعَل لَّهُۥ عِوَجَا ۜ</p><small class="ar" dir="rtl">الكهف 1</small></div></div>
+      <div class="mkv"><span class="mkvl ar">ن</span><div><p class="ar" dir="rtl">نٓ ۚ وَٱلْقَلَمِ وَمَا يَسْطُرُونَ</p><small class="ar" dir="rtl">القلم 1</small></div></div>
+    </div>
+    <div class="card">
+      <h3>Noms · <span class="ar">الروحانيون والخدام</span></h3>
+      <div class="mkrh"><b>الروحانيون</b></div>
+      <table class="mkt mkr" id="mk-rouhtab"></table>
+      <div class="mkrh" style="margin-top:16px"><b>الخدام</b></div>
+      <table class="mkt mkr" id="mk-khodtab"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ الجواهر الأربع (3×3, 4 joyaux de 3 noms) ============ -->
+<section id="jw" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="jw-occ" class="on">Occidentale</button><button type="button" id="jw-ori">Orientale</button></div>
+    <div class="inputs">
+      <label>Nom 1<input type="text" dir="rtl" id="jw-n0" value="أستغفر الله"></label>
+      <label>Nom 2<input type="text" dir="rtl" id="jw-n1" value="ميكائيل"></label>
+      <label>Nom 3<input type="text" dir="rtl" id="jw-n2" value="منتقى"></label>
+    </div>
+    <div class="err" id="jw-err"></div>
+    <button class="btn" id="jw-go">Calculer</button>
+  </div>
+  <div id="jw-out" hidden></div>
+</section>
+
+<!-- ============ بسط مثلث الغزالي (Cheikh Chérif Ammar) ============ -->
+<section id="gz" hidden>
+  <div class="card">
+    <div class="inputs">
+      <label>Nombre total<input type="number" inputmode="numeric" id="gz-num" value="3000"></label>
+      <label>— ou les noms (abjad occidental)<input type="text" dir="rtl" id="gz-noms" placeholder="facultatif"></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="gz-ordre" checked> Afficher l'ordre de remplissage</label>
+    <label class="toggle"><input type="checkbox" id="gz-etapes" checked> Afficher les étapes (les 4 cycles)</label>
+    <label class="toggle"><input type="checkbox" id="gz-prog" checked> Afficher le programme de récitation</label>
+    <div class="err" id="gz-err"></div>
+    <button class="btn" id="gz-go">Calculer</button>
+  </div>
+  <div id="gz-out" hidden></div>
+</section>
+
+<!-- ============ CONFIGURATION DES KHATIMS (3×3 à 9×9, méthode d'Aladji Diack) ============ -->
+<section id="kc" hidden>
+  <div class="card">
+    <div class="seg kc-seg" id="kc-tailles">
+      <button type="button" data-n="3" class="on">3×3</button><button type="button" data-n="4">4×4</button><button type="button" data-n="5">5×5</button><button type="button" data-n="6">6×6</button><button type="button" data-n="7">7×7</button><button type="button" data-n="8">8×8</button><button type="button" data-n="9">9×9</button><button type="button" data-n="10">10×10</button>
+    </div>
+    <div class="inputs">
+      <label>PM (nombre, nom ou verset)<input type="text" id="kc-pm" value="1947" placeholder="1947 ou أستغفر الله"></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="kc-ordre" checked> Afficher l'ordre de remplissage</label>
+    <label class="toggle"><input type="checkbox" id="kc-arabe" checked> Afficher en chiffres arabes</label>
+    <div class="err" id="kc-err"></div>
+    <button class="btn" id="kc-go">Calculer</button>
+  </div>
+  <div id="kc-out" hidden></div>
+</section>
+
+<!-- ============ KHATIM 5×5 ============ -->
+<section id="k5" hidden>
+  <div class="card">
+    <div class="inputs">
+      <label>Nombre à traiter<input type="number" inputmode="numeric" id="k5-nombre" placeholder="ex : 644"></label>
+      <label>Besoin (inscrit au centre)<textarea id="k5-besoin" rows="2" placeholder="ex : votre demande..."></textarea></label>
+    </div>
+    <div class="err" id="k5-errMsg" style="display:none">Veuillez entrer un nombre pair.</div>
+    <button class="btn" id="k5-go">Remplir le carré</button>
+  </div>
+  <div class="card res" id="k5-resultSection" style="display:none">
+    <div class="tgrid c5" id="k5-grid" dir="rtl"></div>
+    <p class="hint center" id="k5-sums"></p>
+  </div>
+</section>
+
+<!-- ============ COMPATIBILITÉ ============ -->
+<section id="cp" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="cp-btnOcc" class="on">Occidentale</button><button type="button" id="cp-btnOri">Orientale</button></div>
+    <div class="inputs">
+      <label>Nom du talib (طالب)<input type="text" id="cp-talib" dir="rtl" placeholder="اكتب الاسم هنا"></label>
+      <label>— ou nombre du talib<input type="number" inputmode="numeric" id="cp-talibNum" placeholder="ex : 1507"></label>
+      <label>Nom du matloub (مطلوب)<input type="text" id="cp-matloub" dir="rtl" placeholder="اكتب الاسم هنا"></label>
+      <label>— ou nombre du matloub<input type="number" inputmode="numeric" id="cp-matloubNum" placeholder="ex : 1007"></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="cp-ordre" checked> Afficher l'ordre de remplissage (carré final)</label>
+    <div class="err" id="cp-errMsg" style="display:none">Veuillez entrer un nom ou un nombre pour le talib et le matloub.</div>
+    <button class="btn" id="cp-go">Calculer</button>
+  </div>
+  <div class="res" id="cp-resultSection" style="display:none">
+    <div class="card"><h3>Carré du talib</h3><div class="tgrid c4" id="cp-gridTalib"></div><p class="hint center" id="cp-detailTalib"></p></div>
+    <div class="card"><h3>Carré du matloub</h3><div class="tgrid c4" id="cp-gridMatloub"></div><p class="hint center" id="cp-detailMatloub"></p></div>
+    <div class="card"><h3>Carré final</h3>
+      <div class="framed">
+        <span class="side s-top" lang="ar">يا حكيم</span>
+        <span class="side s-left" lang="ar">يا ودود</span>
+        <div class="tgrid c4" id="cp-gridFinal"></div>
+        <span class="side s-right" lang="ar">يا ودود</span>
+        <span class="side s-bottom" lang="ar">يا حكيم</span>
+      </div>
+      <p class="hint center" id="cp-detailFinal"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIRR AL-MARABI3 ============ -->
+<section id="mr" hidden>
+  <div class="card">
+    <div class="inputs">
+      <label>اختر حاجتك (choisissez votre besoin)<select id="mr-besoin" dir="rtl"><option value="">— اختر —</option></select></label>
+      <label>الاسم أو العدد الذي يُقسم على 30<input type="text" id="mr-nomCalcul" dir="rtl" placeholder="مثال : لطيف أو 1782"></label>
+      <label>الحاجة (تظهر في البيت الخالي)<input type="text" id="mr-voeu" dir="rtl" placeholder="مثال : اسمك أو حاجتك"></label>
+    </div>
+  </div>
+  <div class="card res" id="mr-resultSection" style="display:none" dir="rtl">
+    <h3 id="mr-titreBeit"></h3>
+    <div class="kv"><b>المربع المرجعي</b></div>
+    <div class="tgrid c4 small" id="mr-gridRef" dir="ltr"></div>
+    <div class="kv" id="mr-calcDetail"></div>
+    <div class="kv"><b>المربع المحسوب</b></div>
+    <div class="tgrid c4" id="mr-grid" dir="ltr"></div>
+    <div class="kv" id="mr-asmaa"></div>
+    <div class="kv instr" id="mr-instructions"></div>
+  </div>
+</section>
+
+<!-- ============ ZODIAQUE ============ -->
+<section id="zd" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="zd-btnOcc" class="on">Occidentale</button><button type="button" id="zd-btnOri">Orientale</button></div>
+    <div class="inputs">
+      <label>Nom du talib (طالب)<input type="text" id="zd-talib" dir="rtl" placeholder="اكتب الاسم هنا"></label>
+      <label>Nom du matloub (مطلوب)<input type="text" id="zd-matloub" dir="rtl" placeholder="اكتب الاسم هنا"></label>
+    </div>
+    <div class="err" id="zd-errMsg" style="display:none">Veuillez entrer les deux noms.</div>
+    <button class="btn" id="zd-go">Calculer</button>
+  </div>
+  <div class="res" id="zd-resultSection" style="display:none">
+    <div class="card"><h3>Zodiaque</h3><div class="kv" id="zd-zodTalib"></div><div class="kv" id="zd-zodMatloub"></div></div>
+    <div class="card"><h3>Entrelacement des noms</h3><div class="letters" id="zd-nameBlock"></div><p class="hint" id="zd-nameBlockNote"></p></div>
+    <div class="card"><h3>Entrelacement des zodiaques</h3><div class="letters" id="zd-zodBlock"></div></div>
+    <div class="card"><h3>Fusion (zodiaque + noms)</h3><div class="letters" id="zd-fusionBlock"></div></div>
+    <div class="card"><h3>Allumage (chaque lettre + sa compatible)</h3><div class="pairbox" id="zd-allumeBlock"></div></div>
+    <div class="card"><h3>PM global &amp; carré (Ka'abou)</h3><div class="kv" id="zd-pmGlobal"></div><div class="kv" id="zd-expansion"></div><div class="kv" id="zd-kaabou"></div></div>
+    <div class="card"><h3>Blocs finaux (base des 9 rauhane)</h3>
+      <div class="blocks"><div><span class="lbl">Bloc talib</span><span id="zd-finalTalib"></span></div><div><span class="lbl">Bloc matloub</span><span id="zd-finalMatloub"></span></div></div>
+    </div>
+    <div class="card"><h3>9 rauhane — Talib</h3><div id="zd-rauhaneTalib"></div></div>
+    <div class="card"><h3>9 rauhane — Matloub</h3><div id="zd-rauhaneMatloub"></div></div>
+    <div class="card"><h3>Texte d'invocation (976)</h3>
+      <div id="zd-invocationText" class="invoc" dir="rtl"></div></div>
+    <div class="card"><h3>Méthode d'utilisation</h3>
+      <p class="txt">Écrire les lettres allumées sur un tissu de la couleur du zodiaque du matloub, mettre de l'huile d'olive dessus, et le jeter sur le feu en faisant les zikr.</p>
+      <p class="txt"><b>Nb :</b> à répéter pendant 12 jours.</p>
+      <img src="zodiaque.jpg" alt="Schéma du sceau" class="schema">
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="activation.js"></script>
+<script>
+"use strict";
+const ALLAH = "الله";
+
+/* ---------- utilitaires ---------- */
+function lineSums(g){
+  const n=g.length, v=x=>(typeof x==="number"?x:0), out=[];
+  for(let i=0;i<n;i++) out.push({name:"Ligne "+(i+1), s:g[i].reduce((a,x)=>a+v(x),0)});
+  for(let j=0;j<n;j++){let s=0;for(let i=0;i<n;i++)s+=v(g[i][j]);out.push({name:"Colonne "+(j+1),s});}
+  let d1=0,d2=0;for(let i=0;i<n;i++){d1+=v(g[i][i]);d2+=v(g[i][n-1-i]);}
+  out.push({name:"Diagonale \\",s:d1},{name:"Diagonale /",s:d2});
+  return out;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function renderGrid(g, labels){
+  const n=g.length;
+  let h=`<div class="grid" style="grid-template-columns:repeat(${n},1fr);font-size:${n===6?"min(3.6vw,17px)":"min(4.2vw,20px)"}">`;
+  g.forEach((row,i)=>row.forEach((x,j)=>{
+    const lab = labels && labels[i][j] ? `<small>${esc(labels[i][j])}</small>` : "";
+    if(x===null) h+=`<div class="empty">${lab}</div>`;
+    else if(x===ALLAH) h+=`<div class="allah" lang="ar">${ALLAH}</div>`;
+    else h+=`<div>${x}${lab}</div>`;
+  }));
+  return h+"</div>";
+}
+function renderVerdict(g,target,opt){
+  opt=opt||{};
+  let sums=lineSums(g);
+  if(opt.sansDiagonales) sums=sums.filter(x=>!x.name.startsWith("Diagonale"));
+  const bad=sums.filter(x=>x.s!==target);
+  const nums=g.flat().filter(x=>typeof x==="number");
+  const dup=nums.length-new Set(nums).size;
+  let h = bad.length===0
+    ? `<p class="verdict ok">✓ ${target}</p>`
+    : `<p class="verdict bad">✗ ${bad.map(b=>b.name+" = "+b.s).join(" · ")}</p>`;
+  if(dup>0 && !opt.sansDoublons) h+=`<p class="verdict bad">${dup} nombre(s) répété(s)</p>`;
+  return h;
+}
+function shareText(title,g,target){
+  const rows=g.map(r=>r.map(x=>x===null?"·":x).join("  ")).join("\n");
+  return `${title}\nSomme = ${target}\n\n${rows}`;
+}
+function actions(id){
+  return `<div class="actions"><button class="btn" data-copy="${id}">Copier</button><button class="btn" data-share="${id}">Partager</button></div>`;
+}
+const lastText={};
+
+/* ---------- CARRÉ 1 : N ÷ 65 ----------
+   Chaque case = k·Q + r·R + c  (modèle relevé dans le cahier, valable pour tout N) */
+const T1=[
+  [[16,0,0],[10,1,0],[1,0,0],[12,0,0],[26,0,0]],
+  [[7,0,-1],[21,0,0],[19,1,0],[14,0,0],[4,0,1]],
+  [[17,0,0],[11,0,1],null,[12,0,-1],[25,1,0]],
+  [[5,0,0],[5,0,-1],[23,0,0],[25,1,1],[7,0,0]],
+  [[20,1,1],[18,0,0],[22,0,0],[2,0,0],[3,0,-1]],
+];
+/* Ordre de remplissage (numéros rouges du cahier, exemple 16807) */
+const O1=[
+  [16,10, 1,12,26],
+  [ 9,21,19,13, 3],
+  [15,11, 0,14,25],
+  [ 5, 6,23,24, 7],
+  [20,17,22, 2, 4],
+];
+function fmt1(t){
+  if(!t) return "";
+  let s=(t[0]===1?"":t[0])+"Q";
+  if(t[1]) s+="+R";
+  if(t[2]>0) s+="+"+t[2]; else if(t[2]<0) s+=t[2];
+  return s;
+}
+function calc1(N){
+  if(!Number.isInteger(N)||N<65) throw "Entrez un nombre entier ≥ 65.";
+  const Q=Math.floor(N/65), R=N%65;
+  const g=T1.map(r=>r.map(t=>t?t[0]*Q+t[1]*R+t[2]:null));
+  const labels=O1.map(r=>r.map(o=>o?String(o):""));
+  const steps=`${N} ÷ 65 = ${Q}\nR = ${R}`;
+  return {g,labels,steps,target:N,title:`5×5 Dayane (65) — ${N}`};
+}
+
+/* ---------- CARRÉ 2 : 6×6 الله ----------
+   Modèle (numéros d'ordre) relevé dans le cahier ; A = case الله */
+const A=0;
+const T2=[
+  [A,10,16, 9,15, A],
+  [3,20, A, A,22, 5],
+  [2, A,12,13, A,23],
+  [21,A,14,11, A, 4],
+  [24,1, A, A, 7,18],
+  [A,19, 8,17, 6, A],
+];
+/* Méthode du cahier (relevée sur les exemples 787 et 1680) :
+   R = 0 : modèle tel quel (avec l'échange 18/23, les lignes 3 et 5 seraient fausses) ;
+   R = 1, 2, 3 : on ajoute R aux cases n° 5, 13, 14, 15, 19, 24, exactement comme
+   dans le cahier (exemples 787 et 1680). Les cases 18 et 23 ne changent pas de place. */
+const C2=[5,13,14,15,19,24];
+function calc2cahier(N){
+  if(!Number.isInteger(N)||N<50) throw "Entrez un nombre entier plus grand (au moins 50).";
+  const D=N-46, Q=Math.floor(D/4), R=D%4;
+  const T=T2;
+  const valOf=o=>Q+o-1+(R&&C2.includes(o)?R:0);
+  const g=T.map(r=>r.map(o=>o===A?ALLAH:valOf(o)));
+  const labels=T.map(r=>r.map(o=>o===A?"":String(o)));
+  const steps=`${N} − 46 = ${D}\n${D} ÷ 4 = ${Q}\nR = ${R}`;
+  return {g,labels,steps,target:N,title:`6×6 الله — ${N}`};
+}
+function calc2(N, mode){
+  if(mode==="cahier") return calc2cahier(N);
+  if(!Number.isInteger(N)||N<46+4*1) throw "Entrez un nombre entier plus grand (au moins 50).";
+  const D=N-46, Q=Math.floor(D/4), R=D%4;
+  /* La case n°1 reste toujours égale à Q. Pour un reste R, deux groupes de 6 cases
+     (chacun : une case par ligne, colonne et diagonale) sont ajustés :
+     +plus sur le groupe P, −moins sur le groupe M, avec plus − moins = R. */
+  const ADJ={
+    1:{plus:11,moins:10,P:[2,11,16,18,19,22],M:[3,4,7,8,10,13]},
+    2:{plus:9, moins:7, P:[10,12,17,18,21,22],M:[2,5,7,9,14,19]},
+    3:{plus:11,moins:8, P:[8,10,11,22,23,24],M:[5,7,13,16,19,21]},
+  }[R];
+  const valOf=o=>Q+o-1+(ADJ? (ADJ.P.includes(o)?ADJ.plus:0)-(ADJ.M.includes(o)?ADJ.moins:0) : 0);
+  const g=T2.map(r=>r.map(o=>o===A?ALLAH:valOf(o)));
+  const labels=T2.map(r=>r.map(o=>o===A?"":"n°"+o));
+  let steps=`${N} − 46 = ${D}\n${D} ÷ 4 = ${Q}\nR = ${R}\n\nCase n°1 = ${Q}, puis +1 à chaque case jusqu'à n°24.`;
+  if(ADJ) steps+=`\nReste ${R} :\n  +${ADJ.plus} aux cases n° ${ADJ.P.join(", ")}\n  −${ADJ.moins} aux cases n° ${ADJ.M.join(", ")}\n(chaque ligne, colonne et diagonale gagne ${R}).`;
+  return {g,labels,steps,target:N,title:`6×6 الله — ${N}`};
+}
+
+/* ---------- CARRÉ 3 : quatre nombres ---------- */
+function calc3(a){
+  if(a.some(x=>!Number.isInteger(x)||x<4)) throw "Entrez 4 nombres entiers (≥ 4).";
+  const p=a.map(x=>Math.floor(x/4)), r=a.map(x=>x%4), s=p.map((x,i)=>3*x+r[i]);
+  const P=i=>p[i-1], S=i=>s[i-1], N=i=>a[i-1];
+  const cells=[
+    [[N(3),"③"],[S(2),"S2"],[P(1)+P(2),"P1+P2"],[S(1),"S1"],[N(4),"④"]],
+    [[P(2),"P2"],[S(1)+S(4),"S1+S4"],[P(3)+P(4),"P3+P4"],[S(2)+S(3),"S2+S3"],[P(1),"P1"]],
+    [[S(2)+P(4),"S2+P4"],[P(1)+S(3),"P1+S3"],null,[P(2)+S(4),"P2+S4"],[S(1)+P(3),"S1+P3"]],
+    [[S(4),"S4"],[P(2)+P(3),"P2+P3"],[S(1)+S(2),"S1+S2"],[P(1)+P(4),"P1+P4"],[S(3),"S3"]],
+    [[N(1),"①"],[P(4),"P4"],[S(3)+S(4),"S3+S4"],[P(3),"P3"],[N(2),"②"]],
+  ];
+  const g=cells.map(r=>r.map(c=>c?c[0]:null));
+  const labels=cells.map(r=>r.map(c=>c?c[1]:""));
+  const total=a.reduce((x,y)=>x+y,0);
+  const circ=["①","②","③","④"];
+  const steps=a.map((x,i)=>`${circ[i]} ${x} ÷ 4 = ${p[i]}  → P${i+1} = ${p[i]}\n   ${p[i]}×3 + R(${r[i]}) = ${s[i]}  → S${i+1} = ${s[i]}`).join("\n")
+    +`\n\n${a.join(" + ")} = ${total}`;
+  return {g,labels,steps,target:total,title:`5×5 Askandari — ${a.join(", ")}`};
+}
+
+/* ---------- interface ---------- */
+const calcs={
+  c1:f=>calc1(+f.n.value),
+  c2:f=>calc2(+f.n.value,"cahier"),
+  c3:f=>calc3([+f.a1.value,+f.a2.value,+f.a3.value,+f.a4.value]),
+};
+function run(id){
+  const form=document.querySelector(`[data-form="${id}"]`);
+  const out=document.querySelector(`[data-out="${id}"]`);
+  const err=document.querySelector(`[data-err="${id}"]`);
+  const labBox = document.querySelector(`[data-lab="${id}"]`) || document.querySelector(`input[type=checkbox][data-order="${id}"]`);
+  const showLab = !!(labBox && labBox.checked);
+  err.textContent="";
+  try{
+    const r=calcs[id](form);
+    lastText[id]=shareText(r.title,r.g.map(row=>row.map(x=>x===ALLAH?ALLAH:x)),r.target);
+    out.innerHTML=`<pre class="steps">${esc(r.steps)}</pre>`+renderGrid(r.g, showLab?r.labels:null)+renderVerdict(r.g,r.target,id==="c2"?{sansDoublons:true}:{})+actions(id);
+    out.hidden=false;
+    save();
+  }catch(e){ err.textContent=typeof e==="string"?e:"Erreur de calcul."; out.hidden=true; }
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>run(b.dataset.go)));
+document.querySelectorAll("[data-form]").forEach(f=>{
+  f.addEventListener("submit",e=>{e.preventDefault();run(f.dataset.form);});
+  f.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run(f.dataset.form);}});
+});
+document.querySelectorAll("[data-order]").forEach(c=>c.addEventListener("change",()=>run(c.dataset.order)));
+document.addEventListener("click",async e=>{
+  const c=e.target.closest("[data-copy]"), s=e.target.closest("[data-share]");
+  if(c){ try{await navigator.clipboard.writeText(lastText[c.dataset.copy]); c.textContent="Copié ✓"; setTimeout(()=>c.textContent="Copier",1500);}catch(_){ c.textContent="Impossible"; } }
+  if(s){ const t=lastText[s.dataset.share];
+    if(navigator.share){ try{await navigator.share({text:t});}catch(_){} }
+    else { try{await navigator.clipboard.writeText(t); s.textContent="Copié ✓"; setTimeout(()=>s.textContent="Partager",1500);}catch(_){} } }
+});
+
+/* navigation : tableau de bord → écran du khatim */
+const KHAWATIM=[
+  {id:"c1",t:"Dayane (65)",size:"5×5",n:5,mark:[[0,2],[1,1],[3,3],[4,2],[2,0],[2,4]],empty:[[2,2]]},
+  {id:"c2",t:"الله",size:"6×6",n:6,mark:[[0,0],[0,5],[5,0],[5,5],[1,2],[1,3],[4,2],[4,3],[2,1],[3,1],[2,4],[3,4]]},
+  {id:"c3",t:"Askandari",size:"5×5",n:5,mark:[[0,0],[0,4],[4,0],[4,4]],empty:[[2,2]]},
+  {id:"k3",t:"المجاذب",size:"3×3",ar:"ضمير · اسم",n:3,mark:[[1,1]],empty:[]},
+  {id:"tj",t:"Tidjani",size:"5×5",n:5,mark:[[0,0],[0,4],[1,0],[1,4],[3,0],[3,4],[4,1],[4,3]],empty:[[2,2]]},
+  {id:"mk",t:"سر الخمس تهمان",size:"5×5",n:5,mark:[[0,2],[1,2],[2,2],[3,2],[4,2]],empty:[]},
+  {id:"jw",t:"الجواهر الأربع",size:"3×3",n:3,mark:[[0,0],[0,2],[2,0],[2,2]],empty:[[1,1]]},
+  {id:"gz",t:"بسط مثلث الغزالي",size:"3×3",n:3,mark:[[0,0],[0,2],[1,1],[2,0],[2,2]],empty:[]},
+  {id:"kc",t:"Configuration des khatims",size:"3→10",n:4,mark:[[0,0],[1,1],[2,2],[3,3],[0,3],[3,0]]},
+  {id:"k5",t:"Khatim 5×5",size:"5×5",n:5,mark:[[0,0],[1,1],[3,3],[4,4],[0,4],[4,0]],empty:[[2,2]]},
+  {id:"cp",t:"Rakoun Hakim",size:"4×4",ar:"طالب · مطلوب",n:4,mark:[[0,0],[1,1],[2,2],[3,3]]},
+  {id:"mr",t:"سر المربعات",size:"4×4",ar:"16 بيتاً",n:4,mark:[[1,2],[2,1]],empty:[[0,3]]},
+  {id:"zd",t:"Zodiaque",ar:"طالب · مطلوب",zod:true},
+];
+const AR_RE=/[؀-ۿ]/;
+function motif(k){
+  const G="var(--gold)",B="var(--brand2)";
+  if(k.zod){
+    let t="";
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;
+      t+=`<line x1="${(24+14*Math.cos(a)).toFixed(1)}" y1="${(24+14*Math.sin(a)).toFixed(1)}" x2="${(24+21*Math.cos(a)).toFixed(1)}" y2="${(24+21*Math.sin(a)).toFixed(1)}"/>`;}
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="${G}" stroke-width="2"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="10"/>${t}</g><circle cx="24" cy="24" r="4" fill="${B}"/></svg>`;
+  }
+  const n=k.n,s=44/n;let r="";
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const m=(k.mark||[]).some(c=>c[0]===i&&c[1]===j), e=(k.empty||[]).some(c=>c[0]===i&&c[1]===j);
+    r+=`<rect x="${(3+j*s).toFixed(1)}" y="${(3+i*s).toFixed(1)}" width="${(s-2).toFixed(1)}" height="${(s-2).toFixed(1)}" rx="1.5" fill="${e?"none":m?B:G}" fill-opacity="${e?0:m?1:.3}" stroke="${e?G:"none"}" stroke-width="1.2"/>`;
+  }
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${r}</svg>`;
+}
+const tilesEl=document.getElementById("tiles");
+KHAWATIM.forEach((k,i)=>{
+  const b=document.createElement("button");
+  const wide = i===KHAWATIM.length-1 && KHAWATIM.length%2===1;
+  b.className="tile"+(wide?" wide":"");
+  const name = AR_RE.test(k.t) ? `<b class="ar" dir="rtl" style="font-size:22px">${k.t}</b>` : `<b>${k.t}</b>`;
+  const sub = k.ar ? `<span class="sub ar" dir="rtl">${k.ar}</span>` : "";
+  const size = k.size ? `<span class="size">${k.size}</span>` : "";
+  b.innerHTML = wide ? `${motif(k)}<span class="tx">${name}${sub}</span>${size}` : `${size}${motif(k)}${name}${sub}`;
+  b.dataset.id=k.id;
+  b.addEventListener("click",()=>{ if(window.CM && !CM.acces(k.id)){ CM.ouvrir(); return; } location.hash=k.id; });
+  tilesEl.appendChild(b);
+});
+/* Cadenas sur les khawatim payants tant que le téléphone n'est pas débloqué */
+function majVerrous(){
+  document.querySelectorAll(".tile").forEach(t=>{
+    const libre=!window.CM||CM.acces(t.dataset.id); t.classList.toggle("verrou",!libre);
+    let l=t.querySelector(".lock"); if(!libre&&!l){ l=document.createElement("span"); l.className="lock"; l.textContent="🔒"; t.appendChild(l); } if(libre&&l) l.remove(); });
+}
+window.majVerrous=majVerrous;
+function showTab(id){
+  if(window.CM && id && !CM.acces(id)){ CM.ouvrir(); id="home"; history.replaceState(null,"",location.pathname); }
+  const k=KHAWATIM.find(x=>x.id===id);
+  if(!k) id="home";
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==id);
+  document.getElementById("back").hidden = id==="home";
+  document.querySelector(".bar .ttl").style.visibility = id==="home" ? "hidden" : "";
+  const tt=document.getElementById("bar-title"), st=document.getElementById("bar-sub"), ch=document.getElementById("bar-chip");
+  if(k){ tt.textContent=k.t; tt.className=AR_RE.test(k.t)?"ar":""; st.textContent=k.ar||""; ch.textContent=k.size||""; }
+  else { tt.textContent="Carrés Magiques"; tt.className=""; st.textContent="الأوفاق والخواتم"; ch.textContent=""; }
+  window.scrollTo(0,0);
+}
+{ let n=0,t=0; document.querySelector(".hero .seal").addEventListener("click",()=>{ const now=Date.now(); n=(now-t<1500)?n+1:1; t=now; if(n>=5){ n=0; window.CM&&CM.vendeur(); } }); }
+majVerrous();
+let navDepth=0;
+window.addEventListener("hashchange",()=>{ const id=location.hash.slice(1); if(id) navDepth++; else navDepth=0; showTab(id); });
+document.getElementById("back").addEventListener("click",()=>{ if(navDepth>0){ navDepth--; history.back(); } else { location.hash=""; } });
+
+/* mémoriser les derniers nombres saisis */
+function save(){
+  try{
+    const d={};document.querySelectorAll("[data-form] input").forEach(i=>d[i.closest("[data-form]").dataset.form+"."+i.name]=i.value);
+    localStorage.setItem("cm-inputs",JSON.stringify(d));
+  }catch(_){}
+}
+try{
+  const d=JSON.parse(localStorage.getItem("cm-inputs")||"{}");
+  document.querySelectorAll("[data-form] input").forEach(i=>{const k=i.closest("[data-form]").dataset.form+"."+i.name;if(d[k])i.value=d[k];});
+}catch(_){}
+
+/* ---------- KHATIM 3×3 : Damir ÷ 3 autour du centre, pas = Nom ----------
+   Disposition (c = centre, s = Nom, R = reste) :
+     c+s        c−2s+(R+1)   c+s−1
+     c−1        c            c+(R+1)
+     c−s+(R+1)  c+2s−1       c−s
+   Lignes, colonnes et diagonale / = Damir ; diagonale \ = 3c (Damir − R). */
+const ABJAD_ORI={'ا':1,'أ':1,'إ':1,'آ':1,'ء':1,'ب':2,'ج':3,'د':4,'ه':5,'ة':5,'و':6,'ؤ':6,'ز':7,'ح':8,'ط':9,'ي':10,'ى':10,'ئ':10,'ك':20,'ل':30,'م':40,'ن':50,'س':60,'ع':70,'ف':80,'ص':90,'ق':100,'ر':200,'ش':300,'ت':400,'ث':500,'خ':600,'ذ':700,'ض':800,'ظ':900,'غ':1000};
+const ABJAD_OCC=Object.assign({},ABJAD_ORI,{'ص':60,'ض':90,'س':300,'ظ':800,'غ':900,'ش':1000});
+let k3sys="occ";
+function valeurNom(t){
+  t=String(t).trim();
+  if(/^\d+$/.test(t)) return parseInt(t,10);
+  const tb=k3sys==="occ"?ABJAD_OCC:ABJAD_ORI; let v=0,n=0;
+  for(const ch of t){ if(tb[ch]!==undefined){v+=tb[ch];n++;} }
+  return n?v:NaN;
+}
+/* Versets entourant le carré : Yā-Sīn 36:81-82 (texte Uthmani), où « يَخْلُقَ مِثْلَهُم » est remplacé par
+   « يَفْعَلَ لِي » + la demande (كذا وكذا), à la demande de l'utilisateur — haut, gauche, bas, droite */
+const VERSET=["أَوَلَيْسَ ٱلَّذِى خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ بِقَٰدِرٍ", "عَلَىٰٓ أَن يَفْعَلَ لِي {demande} ۚ بَلَىٰ", "وَهُوَ ٱلْخَلَّٰقُ ٱلْعَلِيمُ ﴿٨١﴾ إِنَّمَآ أَمْرُهُۥٓ إِذَآ أَرَادَ شَيْـًٔا", "أَن يَقُولَ لَهُۥ كُن فَيَكُونُ ﴿٨٢﴾"];
+/* Ordre de remplissage du carré المجاذب (case n°1 = c + 2·Nom − 1, en bas au milieu) */
+const K3_ORDRE=[[6,9,2],[3,5,7],[8,1,4]];
+function calcK3(D,s){
+  if(!Number.isInteger(D)||D<9) throw "Entrez le Damir (nombre entier).";
+  if(!Number.isInteger(s)||s<1) throw "Entrez le Nom (nombre ou nom en arabe).";
+  const c=Math.floor(D/3), R=D%3, x=R+1;
+  const g=[[c+s, c-2*s+x, c+s-1],[c-1, c, c+x],[c-s+x, c+2*s-1, c-s]];
+  return {g,c,R};
+}
+function runK3(){
+  const out=document.getElementById("k3-out"), err=document.getElementById("k3-err");
+  err.textContent="";
+  try{
+    const D=+document.getElementById("k3-damir").value, nomTxt=document.getElementById("k3-nom").value, s=valeurNom(nomTxt);
+    const r=calcK3(D,s);
+    const stat=(l,v)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
+    let h=`<div class="stats">${stat("Damir",D)}${stat("Nom",s)}${stat("Centre",r.c)}${stat("Reste",r.R)}</div>`;
+    const dem=(document.getElementById("k3-demande").value.trim().replace(/\s+/g," "))||"كذا وكذا";
+    const V=VERSET.map(x=>x.replace("{demande}",dem));
+    h+=`<div class="frame3" lang="ar"><span class="v vt">${esc(V[0])}</span><span class="v vl">${esc(V[1])}</span><div class="g3">`;
+    const ord=document.getElementById("k3-ordre").checked;
+    r.g.forEach((row,i)=>row.forEach((v,j)=>{ h+=`<div class="${i===1&&j===1?"mid":""}">${v}${ord?`<small>${K3_ORDRE[i][j]}</small>`:""}</div>`; }));
+    h+=`</div><span class="v vr">${esc(V[3])}</span><span class="v vb">${esc(V[2])}</span></div>`;
+    lastText.k3=`المجاذب — Damir ${D}, Nom ${s}\nCentre ${r.c}, Reste ${r.R}\n\n`+r.g.map(x=>x.join("  ")).join("\n")+"\n\n"+V.join(" ");
+    out.innerHTML=h+actions("k3"); out.hidden=false;
+  }catch(e){ err.textContent=typeof e==="string"?e:"Erreur de calcul."; out.hidden=true; }
+}
+document.getElementById("k3-go").addEventListener("click",runK3);
+document.getElementById("k3-demande").addEventListener("input",runK3);
+document.getElementById("k3-ordre").addEventListener("change",runK3);
+["k3-damir","k3-nom"].forEach(id=>document.getElementById(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runK3();}}));
+document.getElementById("k3-occ").addEventListener("click",()=>{k3sys="occ";document.getElementById("k3-occ").classList.add("on");document.getElementById("k3-ori").classList.remove("on");runK3();});
+document.getElementById("k3-ori").addEventListener("click",()=>{k3sys="ori";document.getElementById("k3-ori").classList.add("on");document.getElementById("k3-occ").classList.remove("on");runK3();});
+runK3();
+
+/* ---------- TIDJANI (5×5 lettres) ----------
+   8 cases de base = valeurs abjad des 4 morceaux de chaque verset ;
+   les 16 autres cases = sommes de deux cases de base ; centre (م) vide.
+   Chaque ligne, colonne et diagonale = somme des 8 bases. Avec un « total visé »,
+   l'écart est ajouté à la case ع (comme 757 → 758 dans le cahier). */
+/* Ordre de remplissage : verset 1 → ب د و ي ; verset 2 → ع ر ت خ */
+const TJ_BASE=["ب","د","و","ي","ع","ر","ت","خ"];
+const TJ_SUM={"ا":["ر","خ"],"ه":["ع","ت"],"ج":["و","ي"],"ز":["د","ع"],"ح":["ت","خ"],"ط":["ب","ر"],"ك":["ب","ت"],"ل":["ي","ر"],
+  "ن":["و","ع"],"ص":["د","خ"],"ف":["و","خ"],"ض":["ب","د"],"ق":["ي","ت"],"س":["د","ي"],"ث":["ع","ر"],"ذ":["ب","و"]};
+const TJ_GRID=[["ا","ب","ج","د","ه"],["و","ز","ح","ط","ي"],["ك","ل","م","ن","ص"],["ع","ف","ض","ق","ر"],["س","ت","ث","خ","ذ"]];
+let tjsys="occ";
+function tjValeur(t){
+  t=String(t).trim(); if(/^\d+$/.test(t)) return parseInt(t,10);
+  const tb=tjsys==="occ"?ABJAD_OCC:ABJAD_ORI; let v=0,n=0;
+  for(const ch of t){ if(tb[ch]!==undefined){v+=tb[ch];n++;} }
+  return n?v:NaN;
+}
+function runTJ(){
+  const out=document.getElementById("tj-out"), err=document.getElementById("tj-err"); err.textContent="";
+  const val={}, brut=[];
+  for(let i=0;i<8;i++){
+    const v=tjValeur(document.getElementById("tj-b"+i).value);
+    document.getElementById("tj-v"+i).textContent=Number.isNaN(v)?"—":v;
+    if(Number.isNaN(v)){ err.textContent="Remplissez les 8 cases de base (mot arabe ou nombre)."; out.hidden=true; return; }
+    val[TJ_BASE[i]]=v; brut.push(v);
+  }
+  const somme=brut.reduce((a,b)=>a+b,0);
+  const cibleTxt=document.getElementById("tj-cible").value.trim(), cible=cibleTxt?parseInt(cibleTxt,10):NaN;
+  let ecart=0; if(Number.isInteger(cible)&&cible!==somme){ ecart=cible-somme; val["ع"]+=ecart; }
+  const total=somme+ecart;
+  for(const [l,[a,b]] of Object.entries(TJ_SUM)) val[l]=val[a]+val[b];
+  const besoin=document.getElementById("tj-besoin").value.trim();
+  const g=TJ_GRID.map(r=>r.map(l=>l==="م"?null:val[l]));
+  let steps=esc(`${brut.join(" + ")} = ${somme}`);
+  if(ecart) steps+=`\n<bdi class="ar">ع</bdi> : ${brut[4]} ${ecart>0?"+":"−"} ${Math.abs(ecart)} = ${val["ع"]}  →  ${total}`;
+  let h=`<pre class="steps" dir="ltr">${steps}</pre><div class="tgrid c5" dir="rtl">`;
+  TJ_GRID.forEach(r=>r.forEach(l=>{
+    if(l==="م") h+=`<div class="cell center"><span class="letter">م</span><span class="value">${esc(besoin||"—")}</span></div>`;
+    else h+=`<div class="cell"><span class="letter">${l}</span><span class="value${TJ_BASE.includes(l)?" base":""}">${val[l]}</span></div>`;
+  }));
+  h+="</div>"+renderVerdict(g,total,{sansDoublons:true});
+  lastText.tj=`Tidjani — total ${total}\n\n`+g.map(r=>r.slice().reverse().map(x=>x===null?"·":x).join("  ")).join("\n");
+  out.innerHTML=h+actions("tj"); out.hidden=false;
+}
+document.getElementById("tj-go").addEventListener("click",runTJ);
+document.querySelectorAll("#tj input").forEach(el=>el.addEventListener("input",runTJ));
+document.getElementById("tj-occ").addEventListener("click",()=>{tjsys="occ";document.getElementById("tj-occ").classList.add("on");document.getElementById("tj-ori").classList.remove("on");runTJ();});
+document.getElementById("tj-ori").addEventListener("click",()=>{tjsys="ori";document.getElementById("tj-ori").classList.add("on");document.getElementById("tj-occ").classList.remove("on");runTJ();});
+runTJ();
+
+/* ---------- سر الخمس تهمان (document du Cheikh Tawati) ----------
+   1) 5 joyaux du nom : جسم (nb de lettres), روح (abjad), نفس (lettres des noms des lettres),
+      دم (lettres des nombres de chaque lettre), عقل (lettres des nombres des lettres des noms).
+   2) Total ÷ 65 = Q, reste R : case = modèle × Q (+ R dans les cases 21 à 25).
+   3) Éléments : نار = colonne du milieu + 1135 ; تراب = colonnes 1 et 4 (hors ligne du milieu) + 1358 ;
+      هواء = ligne du milieu (hors centre) + 1590 ; ماء = colonnes 2 et 5 (hors ligne du milieu) + 1912 ;
+      أشياء = valeur du vœu.
+   4) Khatim final : chaque élément remplit 5 cases de +1 en +1 selon l'ordre de remplissage. */
+const MK_MODELE=[[11,24,7,20,3],[4,12,25,8,16],[17,5,13,21,9],[10,18,1,14,22],[23,6,19,2,15]];
+const MK_NOMS={"ا":"الف","أ":"الف","إ":"الف","آ":"الف","ب":"با","ج":"جيم","د":"دال","ه":"ها","ة":"ها","و":"واو","ز":"زاي","ح":"حا","ط":"طا","ي":"يا","ى":"يا",
+  "ك":"كاف","ل":"لام","م":"ميم","ن":"نون","س":"سين","ع":"عين","ف":"فا","ص":"صاد","ق":"قاف","ر":"را","ش":"شين","ت":"تا","ث":"ثا","خ":"خا","ذ":"ذال","ض":"ضاد","ظ":"ظا","غ":"غين"};
+const MK_MOTS={1:"أحد",2:"اثنان",3:"ثلاثة",4:"أربعة",5:"خمسة",6:"ستة",7:"سبعة",8:"ثمانية",9:"تسعة",10:"عشرة",20:"عشرون",30:"ثلاثون",40:"أربعون",50:"خمسون",
+  60:"ستون",70:"سبعون",80:"ثمانون",90:"تسعون",100:"مائة",200:"مائتان",300:"ثلاثمائة",400:"أربعمائة",500:"خمسمائة",600:"ستمائة",700:"سبعمائة",800:"ثمانمائة",900:"تسعمائة",1000:"ألف"};
+/* Khatim final (affiché de droite à gauche, comme page 6) : lettre et ordre de remplissage */
+const MK_LETTRES=[["ا","ب","ج","د","ه"],["و","ز","ح","ط","ي"],["ك","ل","م","ن","ص"],["ع","ف","ض","ق","ر"],["س","ت","ث","خ","ذ"]];
+const MK_ORDRE=[[3,10,12,19,21],[17,24,1,8,15],[6,13,20,22,4],[25,2,9,11,18],[14,16,23,5,7]];
+const MK_CONST={nar:1135,tourab:1358,hawa:1590,ma:1912};
+let mksys="occ";
+const mkTable=()=>mksys==="occ"?ABJAD_OCC:ABJAD_ORI;
+const mkLettres=t=>[...String(t)].filter(c=>mkTable()[c]!==undefined);
+const mkNb=w=>[...w].filter(c=>/[ء-ي]/.test(c)).length;
+function mkJoyaux(nom){
+  const T=mkTable(), L=mkLettres(nom);
+  const jism=L.length, rouh=L.reduce((a,c)=>a+T[c],0);
+  const noms=L.map(c=>MK_NOMS[c]||c), nafs=noms.reduce((a,w)=>a+mkNb(w),0);
+  /* دم : 1 = واحد ; عقل : 1 = أحد */
+  const damMots=L.map(c=>T[c]===1?"واحد":(MK_MOTS[T[c]]||"")), dam=damMots.reduce((a,w)=>a+mkNb(w),0);
+  let aql=0; const aqlMots=noms.map(w=>[...w].filter(c=>T[c]!==undefined).map(c=>{const m=MK_MOTS[T[c]]||"";aql+=mkNb(m);return m;}));
+  return {L,jism,rouh,noms,nafs,damMots,dam,aqlMots,aql,total:jism+rouh+nafs+dam+aql};
+}
+function runMK(){
+  const out=document.getElementById("mk-out"), err=document.getElementById("mk-err"); err.textContent="";
+  const nom=document.getElementById("mk-nom").value.trim(), num=document.getElementById("mk-num").value.trim();
+  const vTxt=document.getElementById("mk-voeu").value.trim(), vNum=document.getElementById("mk-voeunum").value.trim();
+  let J=null, total;
+  if(num){ total=parseInt(num,10); }
+  else { if(!mkLettres(nom).length){ err.textContent="Entrez un nom en arabe ou un nombre."; out.hidden=true; return; } J=mkJoyaux(nom); total=J.total; }
+  if(!Number.isInteger(total)||total<65){ err.textContent="Le nombre doit être au moins 65."; out.hidden=true; return; }
+  const T=mkTable();
+  let ashya = vNum ? parseInt(vNum,10) : (vTxt ? mkLettres(vTxt).reduce((a,c)=>a+T[c],0) : NaN);
+  const Q=Math.floor(total/65), R=total%65;
+  const g=MK_MODELE.map(r=>r.map(k=>k*Q+(k>=21?R:0)));
+  const col=(j,saufMilieu)=>g.map((r,i)=>(saufMilieu&&i===2)?0:r[j]).reduce((a,b)=>a+b,0);
+  const nar=col(2,false), tourab=col(0,true)+col(3,true), hawa=g[2][0]+g[2][1]+g[2][3]+g[2][4], ma=col(1,true)+col(4,true);
+  const E={tourab:tourab+MK_CONST.tourab, hawa:hawa+MK_CONST.hawa, ma:ma+MK_CONST.ma, ashya, nar:nar+MK_CONST.nar};
+  try{ mkNoms(E); }catch(_){ /* tables pas encore chargées au tout premier calcul */ }
+  const finale=k=> k<=5?E.tourab+(k-3) : k<=10?E.hawa+(k-10) : k<=15?E.ma+(k-12) : k<=20?E.ashya+(k-19) : E.nar+(k-21);
+  let h='';
+  if(J){
+    const row=(n,ar,detail,v)=>`<tr><th class="ar">${ar}</th><td dir="rtl" class="ar">${detail}</td><td class="num">${v}</td></tr>`;
+    h+=`<div class="card"><h3>Les 5 joyaux · الجواهر الخمس</h3><table class="mkt">
+      ${row(1,"جسم",esc(J.L.join(" ")),J.jism)}
+      ${row(2,"روح",esc(J.L.map(c=>T[c]).join(" + ")),J.rouh)}
+      ${row(3,"نفس",esc(J.noms.join(" ، ")),J.nafs)}
+      ${row(4,"دم",esc(J.damMots.join(" ، ")),J.dam)}
+      ${row(5,"عقل",esc(J.aqlMots.map(a=>a.join(" ")).join(" ، ")),J.aql)}
+      <tr class="tot"><th colspan="2">Total</th><td class="num">${J.total}</td></tr></table></div>`;
+  }
+  h+=`<div class="card"><h3>Premier carré</h3><pre class="steps">${total} ÷ 65 = ${Q}\nR = ${R}</pre><div class="tgrid c5 small" dir="ltr">`;
+  g.forEach((r,i)=>r.forEach((v,j)=>{ const k=MK_MODELE[i][j]; h+=`<div class="cell${j===2?" mk-nar":(i===2?" mk-hawa":(j===0||j===3)?" mk-tourab":" mk-ma")}">${v}<span class="value mk-k">${k}</span></div>`; }));
+  h+=`</div>${renderVerdict(g,total,{sansDoublons:true,sansDiagonales:true})}</div>`;
+  const el=(ar,cases,c,v)=>`<tr><th class="ar">${ar}</th><td>${cases}${c!==null?` + ${c}`:""}</td><td class="num">${Number.isNaN(v)?"—":v}</td></tr>`;
+  h+=`<div class="card"><h3>Les 5 éléments</h3><table class="mkt">
+    ${el("نار",nar,MK_CONST.nar,E.nar)}${el("تراب",tourab,MK_CONST.tourab,E.tourab)}${el("هواء",hawa,MK_CONST.hawa,E.hawa)}${el("ماء",ma,MK_CONST.ma,E.ma)}
+    ${el("أشياء",vNum?"valeur donnée":"vœu",null,ashya)}</table></div>`;
+  if(Number.isNaN(ashya)){ h+=`<div class="card"><p class="err">Entrez le vœu (أشياء) pour obtenir le khatim final.</p></div>`; }
+  else{
+    const fin=MK_ORDRE.map(r=>r.map(finale));
+    h+=`<div class="card"><h3>Khatim final</h3><div class="mkhead ar" dir="rtl"><span>تراب</span><span>هواء</span><span>ماء</span><span>أشياء</span><span>نار</span></div><div class="tgrid c5" dir="rtl">`;
+    MK_ORDRE.forEach((r,i)=>r.forEach((k,j)=>{ h+=`<div class="cell"><span class="mk-ord">${k}</span><span class="letter">${MK_LETTRES[i][j]}</span><span class="value">${fin[i][j]}</span></div>`; }));
+    h+=`</div>${renderVerdict(fin,E.tourab+E.hawa+E.ma+E.ashya+E.nar,{sansDoublons:true})}`;
+    lastText.mk=`سر الخمس تهمان — ${J?nom+" = ":""}${total}\n\n`+fin.map(r=>r.slice().reverse().join("  ")).join("\n");
+    h+=actions("mk")+`</div>`;
+  }
+  out.innerHTML=h; out.hidden=false;
+}
+document.getElementById("mk-go").addEventListener("click",runMK);
+document.getElementById("mk-ordre").addEventListener("change",()=>document.getElementById("mk-out").classList.toggle("sans-ordre",!document.getElementById("mk-ordre").checked));
+document.querySelectorAll("#mk input, #mk textarea").forEach(e=>e.addEventListener("input",runMK));
+document.getElementById("mk-occ").addEventListener("click",()=>{mksys="occ";document.getElementById("mk-occ").classList.add("on");document.getElementById("mk-ori").classList.remove("on");runMK();});
+document.getElementById("mk-ori").addEventListener("click",()=>{mksys="ori";document.getElementById("mk-ori").classList.add("on");document.getElementById("mk-occ").classList.remove("on");runMK();});
+runMK();
+
+/* ---------- الجواهر الأربع (cahier, septembre 2024) ----------
+   Pour chaque nom : روح = abjad (hamza ء/ئ/ؤ = 1), جسد = nb de lettres,
+   نفس = lettres des noms des lettres, دم = lettres des nombres (واحد, مئة, ثلاثمئة…) ;
+   la hamza seule (ء ئ ؤ) n'entre pas dans نفس ni دم.
+   Carré : coins = totaux (جسد, دم / روح, نفس), milieux = somme des deux coins opposés, centre vide. */
+const JW_NOMS={"ا":"الف","أ":"الف","إ":"الف","آ":"الف","ب":"با","ج":"جيم","د":"دال","ه":"ها","ة":"ها","و":"واو","ز":"زاي","ح":"حا","ط":"طا","ي":"يا","ى":"يا",
+  "ك":"كاف","ل":"لام","م":"ميم","ن":"نون","س":"سين","ع":"عين","ف":"فا","ص":"صاد","ق":"قاف","ر":"را","ش":"شين","ت":"تا","ث":"ثا","خ":"خا","ذ":"ذال","ض":"ضاد","ظ":"ظا","غ":"غين"};
+const JW_MOTS={1:"واحد",2:"اثنان",3:"ثلاثة",4:"أربعة",5:"خمسة",6:"ستة",7:"سبعة",8:"ثمانية",9:"تسعة",10:"عشرة",20:"عشرون",30:"ثلاثون",40:"أربعون",50:"خمسون",
+  60:"ستون",70:"سبعون",80:"ثمانون",90:"تسعون",100:"مئة",200:"مئتان",300:"ثلاثمئة",400:"أربعمئة",500:"خمسمئة",600:"ستمئة",700:"سبعمئة",800:"ثمانمئة",900:"تسعمئة",1000:"ألف"};
+const JW_HAMZA=new Set(["ء","ئ","ؤ"]);
+let jwsys="occ";
+function jwCalc(nom){
+  const T=jwsys==="occ"?ABJAD_OCC:ABJAD_ORI;
+  const L=[...nom].filter(c=>T[c]!==undefined||JW_HAMZA.has(c));
+  const rouh=L.reduce((a,c)=>a+(JW_HAMZA.has(c)?1:T[c]),0);
+  const P=L.filter(c=>!JW_HAMZA.has(c));
+  const noms=P.map(c=>JW_NOMS[c]), mots=P.map(c=>JW_MOTS[T[c]]||"");
+  return {rouh, jism:L.length, noms, nafs:noms.reduce((a,w)=>a+mkNb(w),0), mots, dam:mots.reduce((a,w)=>a+mkNb(w),0)};
+}
+function runJW(){
+  const out=document.getElementById("jw-out"), err=document.getElementById("jw-err"); err.textContent="";
+  const noms=[0,1,2].map(i=>document.getElementById("jw-n"+i).value.trim()).filter(Boolean);
+  if(!noms.length){ err.textContent="Entrez au moins un nom en arabe."; out.hidden=true; return; }
+  const R=noms.map(jwCalc);
+  if(R.some(r=>r.jism===0)){ err.textContent="Chaque nom doit être écrit en lettres arabes."; out.hidden=true; return; }
+  const tot=k=>R.reduce((a,r)=>a+r[k],0);
+  const S={rouh:tot("rouh"),jism:tot("jism"),nafs:tot("nafs"),dam:tot("dam")};
+  let h="";
+  R.forEach((r,i)=>{
+    h+=`<div class="card"><h3 class="ar" dir="rtl" style="text-transform:none;font-size:20px;letter-spacing:0">${esc(noms[i])}</h3><table class="mkt">
+      <tr><th class="ar">روح</th><td></td><td class="num">${r.rouh}</td></tr>
+      <tr><th class="ar">جسد</th><td></td><td class="num">${r.jism}</td></tr>
+      <tr><th class="ar">نفس</th><td dir="rtl" class="ar">${esc(r.noms.join(" "))}</td><td class="num">${r.nafs}</td></tr>
+      <tr><th class="ar">دم</th><td dir="rtl" class="ar">${esc(r.mots.join(" "))}</td><td class="num">${r.dam}</td></tr></table></div>`;
+  });
+  const sum=k=>`${R.map(r=>r[k]).join(" + ")} = ${S[k]}`;
+  h+=`<div class="card"><h3>Totaux</h3><table class="mkt">
+    <tr><th class="ar">الروح</th><td>${sum("rouh")}</td><td class="num">${S.rouh}</td></tr>
+    <tr><th class="ar">الجسد</th><td>${sum("jism")}</td><td class="num">${S.jism}</td></tr>
+    <tr><th class="ar">النفس</th><td>${sum("nafs")}</td><td class="num">${S.nafs}</td></tr>
+    <tr><th class="ar">الدم</th><td>${sum("dam")}</td><td class="num">${S.dam}</td></tr></table></div>`;
+  const g=[[S.jism, S.rouh+S.nafs, S.dam],[S.dam+S.nafs, null, S.jism+S.rouh],[S.rouh, S.jism+S.dam, S.nafs]];
+  const total=S.rouh+S.jism+S.nafs+S.dam;
+  h+=`<div class="card"><h3>Carré</h3><div class="g3">`;
+  g.forEach((row,i)=>row.forEach((v,j)=>{ const coin=(i!==1&&j!==1); h+=`<div class="${v===null?"vide":coin?"coin":""}">${v===null?"":v}</div>`; }));
+  h+=`</div>${renderVerdict(g,total,{sansDoublons:true,sansDiagonales:true})}`;
+  lastText.jw=`الجواهر الأربع — ${noms.join(" · ")}\n\n`+g.map(r=>r.map(x=>x===null?"·":x).join("  ")).join("\n");
+  h+=actions("jw")+`</div>`;
+  out.innerHTML=h; out.hidden=false;
+}
+document.getElementById("jw-go").addEventListener("click",runJW);
+document.querySelectorAll("#jw input").forEach(e=>e.addEventListener("input",runJW));
+document.getElementById("jw-occ").addEventListener("click",()=>{jwsys="occ";document.getElementById("jw-occ").classList.add("on");document.getElementById("jw-ori").classList.remove("on");runJW();});
+document.getElementById("jw-ori").addEventListener("click",()=>{jwsys="ori";document.getElementById("jw-ori").classList.add("on");document.getElementById("jw-occ").classList.remove("on");runJW();});
+runJW();
+
+/* Rakoun Hakim : ordre de remplissage du carré final (14 11 8 1 / 4 5 10 15 / 9 16 3 6 / 7 2 13 12) */
+const CP_ORDRE=[14,11,8,1,4,5,10,15,9,16,3,6,7,2,13,12];
+function cpOrdre(){
+  const g=document.getElementById("cp-gridFinal"), on=document.getElementById("cp-ordre").checked;
+  [...g.children].forEach((c,i)=>{
+    let o=c.querySelector(".cp-ord");
+    if(on&&!o){ o=document.createElement("span"); o.className="cp-ord"; o.textContent=CP_ORDRE[i]; c.appendChild(o); }
+    if(!on&&o) o.remove();
+  });
+}
+new MutationObserver(cpOrdre).observe(document.getElementById("cp-gridFinal"),{childList:true});
+document.getElementById("cp-ordre").addEventListener("change",cpOrdre);
+
+/* ---------- بسط مثلث الغزالي (leçon du Cheikh Chérif Ammar) ----------
+   1) N ÷ 3 (sans reste) − 4 → case الكرسي (n°1), puis +1 jusqu'à العرش (n°9), disposition 4 9 2 / 3 5 7 / 8 1 6.
+   2) بسط d'un nombre : écrit en lettres (unités, dizaines, centaines, milliers), chaque lettre vaut
+      le chiffre de sa valeur abjad maghrébine sans les zéros (ل30→3, س300→3…), hamza = 1.
+   3) 4 cycles (كرسي+ناري, قلم+تراب, هواء+لوح, ماء+عرش, chacun + قطب) : somme des بسط → carré ;
+      بسط du قطب → carré ; بسط du قطب → dernier carré. 4) Somme des 4 derniers قطب → carré d'utilisation. */
+const GZ_POS=[[4,9,2],[3,5,7],[8,1,6]];
+const GZ_MAISON={1:"كرسي",2:"ناري",3:"قلم",4:"تراب",5:"قطب",6:"هواء",7:"لوح",8:"ماء",9:"عرش"};
+const GZ_U=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"];
+const GZ_T=["","عشرة","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"];
+const GZ_H=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"];
+const GZ_TEEN={11:"أحد عشر",12:"اثنا عشر"};
+function gzMots(n){
+  const th=Math.floor(n/1000), r=n%1000, h=Math.floor(r/100), d=r%100, t=Math.floor(d/10), u=d%10, w=[];
+  if(d>=11&&d<=19) w.push(GZ_TEEN[d]||(GZ_U[u]+" عشر"));
+  else { if(u) w.push(GZ_U[u]); if(t) w.push(GZ_T[t]); }
+  if(h) w.push(GZ_H[h]);
+  if(th===1) w.push("ألف"); else if(th===2) w.push("ألفان"); else if(th>=3&&th<=10) w.push(gzMots(th)+" آلاف"); else if(th>10) w.push(gzMots(th)+" ألف");
+  return w.join(" ");
+}
+const GZ_HAMZA=new Set(["ء","ئ","ؤ"]);
+const gzAbjad=c=>GZ_HAMZA.has(c)?1:ABJAD_OCC[c];
+const gzChiffre=v=>{ while(v>=10&&v%10===0) v/=10; return v; };
+const gzBast=n=>[...gzMots(n)].reduce((a,c)=>{const v=gzAbjad(c);return a+(v?gzChiffre(v):0);},0);
+const gzComplet=n=>[...gzMots(n)].reduce((a,c)=>a+(gzAbjad(c)||0),0);
+const gzCarre=s=>GZ_POS.map(r=>r.map(k=>s+k-1));
+function gzGrille(g,grand){
+  let h=`<div class="g3${grand?"":" mini"}">`;
+  const ord=document.getElementById("gz-ordre").checked;
+  g.forEach((r,i)=>r.forEach((v,j)=>{ const k=GZ_POS[i][j]; h+=`<div class="${k===5?"mid":""}">${v}${grand?`<small class="ar">${ord?k+" · ":""}${GZ_MAISON[k]}</small>`:""}</div>`; }));
+  return h+"</div>";
+}
+function runGZ(){
+  const out=document.getElementById("gz-out"), err=document.getElementById("gz-err"); err.textContent="";
+  const noms=document.getElementById("gz-noms").value.trim();
+  let N = noms ? [...noms].reduce((a,c)=>a+(gzAbjad(c)||0),0) : parseInt(document.getElementById("gz-num").value,10);
+  if(!Number.isInteger(N)||N<30){ err.textContent="Entrez un nombre (au moins 30) ou des noms."; out.hidden=true; return; }
+  if(N%3!==0){ err.textContent=`${N} n'est pas divisible par 3 (reste ${N%3}) : la méthode n'accepte pas de reste.`; out.hidden=true; return; }
+  const k0=N/3-4, G0=gzCarre(k0), val=k=>k0+k-1;
+  const bl=(nom,n)=>`<div class="gzl ar" dir="rtl"><span class="nm">${nom}</span> (${n}) : ${gzMots(n)} = <b>${gzBast(n)}</b></div>`;
+  let h=`<div class="card"><h3>Premier carré</h3><pre class="steps">${noms?esc(noms)+" = "+N+"\n":""}${N} ÷ 3 = ${N/3}\n${N/3} − 4 = ${k0}</pre>${gzGrille(G0,true)}${renderVerdict(G0,N,{sansDoublons:true})}</div>`;
+  const CYC=[["الكرسي",1,2],["القلم",3,4],["الهواء",6,7],["الماء",8,9]], derniers=[];
+  let etapes="";
+  CYC.forEach(([nom,a,b])=>{
+    const S1=gzBast(val(a))+gzBast(val(b))+gzBast(val(5));
+    const S2=gzBast(S1+4), S3=gzBast(S2+4); derniers.push(S3+4);
+    etapes+=`<div class="card"><h3>Cycle <span class="ar" style="font-size:16px">${nom}</span></h3>
+      ${bl(GZ_MAISON[a],val(a))}${bl(GZ_MAISON[b],val(b))}${bl("قطب",val(5))}
+      <div class="gzl tot">Somme = ${gzBast(val(a))} + ${gzBast(val(b))} + ${gzBast(val(5))} = <b>${S1}</b></div>
+      <div class="gzrow">${gzGrille(gzCarre(S1))}${gzGrille(gzCarre(S2))}${gzGrille(gzCarre(S3))}</div>
+      ${bl("قطب",S1+4)}${bl("قطب",S2+4)}
+      <div class="gzl tot">Dernier <bdi class="ar">قطب</bdi> = <b>${S3+4}</b></div></div>`;
+  });
+  if(document.getElementById("gz-etapes").checked) h+=etapes;
+  const F=derniers.reduce((a,b)=>a+b,0), GF=gzCarre(F), Q=F+4;
+  h+=`<div class="card"><h3>Carré d'utilisation · وفق الاستعمال</h3><pre class="steps">${derniers.join(" + ")} = ${F}</pre>${gzGrille(GF,true)}${renderVerdict(GF,3*Q,{sansDoublons:true})}`;
+  lastText.gz=`بسط مثلث الغزالي — ${N}\n\n`+GF.map(r=>r.join("  ")).join("\n");
+  h+=actions("gz")+`</div>`;
+  if(document.getElementById("gz-prog").checked){
+    const v=k=>F+k-1, it=(p,ks)=>`<tr><th>${p}</th><td dir="rtl" class="ar">${ks.map(k=>GZ_MAISON[k]+" "+v(k)).join(" · ")}</td></tr>`;
+    h+=`<div class="card"><h3>Programme de récitation</h3><table class="mkt gzp">
+      ${it("Subh",[1,2,5])}${it("Dhuhr",[3,4,5])}${it("Asr",[6,7,5])}${it("Maghrib",[8,9,5])}
+      <tr><th>Nuit</th><td dir="rtl" class="ar">قطب ${Q} : ${gzMots(Q)} = ${gzComplet(Q)}</td></tr></table>
+      <p class="txt" style="margin-top:10px">Après chaque séance : 7 fois <bdi class="ar">سر المنطوي</bdi>, puis 100 fois <bdi class="ar">صلاة على النبي</bdi>. Pendant 9 jours.</p></div>`;
+  }
+  out.innerHTML=h; out.hidden=false;
+}
+document.getElementById("gz-go").addEventListener("click",runGZ);
+document.querySelectorAll("#gz input").forEach(e=>e.addEventListener(e.type==="checkbox"?"change":"input",runGZ));
+runGZ();
+
+
+/* Transposition d'un nombre en lettres (unités, dizaines, centaines, milliers ; abjad maghrébin) */
+const MK_ROUH=[["نار","اهطم"],["هواء","جزكص"],["ماء","دحلع"],["تراب","بوين"]];
+const MK_INV={1:"ا",2:"ب",3:"ج",4:"د",5:"ه",6:"و",7:"ز",8:"ح",9:"ط",10:"ي",20:"ك",30:"ل",40:"م",50:"ن",60:"ص",70:"ع",80:"ف",90:"ض",
+  100:"ق",200:"ر",300:"س",400:"ت",500:"ث",600:"خ",700:"ذ",800:"ظ",900:"غ",1000:"ش"};
+function mkTranspose(n){
+  /* unités, dizaines, centaines, puis milliers : 1000 = ش, 2000 = بش, 3000 = جش, 4000 = دش… */
+  const out=[], r=n%1000, th=Math.floor(n/1000);
+  const u=r%10, d=Math.floor(r/10)%10, c=Math.floor(r/100);
+  if(u) out.push(MK_INV[u]); if(d) out.push(MK_INV[d*10]); if(c) out.push(MK_INV[c*100]);
+  if(th===1) out.push("ش"); else if(th>1) out.push(mkTranspose(th)+"ش");
+  return out.join(""); }
+/* Les 4 روحانيين et les 4 خدام, calculés avec les vrais totaux des éléments (E) du calcul :
+   روحاني = 4 lettres + transposition(total − 42 − 4 lettres) + ياءل ;
+   خادم = 4 lettres + espace + transposition(total − 1019 − 4 lettres) + طيش. */
+function mkNoms(E){
+  const tot={"نار":E.nar,"هواء":E.hawa,"ماء":E.ma,"تراب":E.tourab};
+  const val=w=>[...w].reduce((a,c)=>a+(c==="ء"?1:ABJAD_OCC[c]),0), alif=w=>w.replace(/^ا/,"أ");
+  const ligne=(el,q,c,fin,sep)=>{ const v=val(q), f=val(fin), r=c-f-v;
+    if(r<=0) return `<tr><th class="ar">${el}</th><td>${c} − ${f} − ${v} = <b>${r}</b></td><td class="mkrn">—</td></tr>`;
+    const t=mkTranspose(r), nom=sep? `${alif(q)} ${alif(t+fin)}` : `${q}${t}${fin}`;
+    return `<tr><th class="ar">${el}</th><td>${c} − ${f} − ${v} = <b>${r}</b> → <bdi class="ar">${[...t].join(" ")}</bdi></td><td class="ar mkrn" dir="rtl">${nom}</td></tr>`; };
+  document.getElementById("mk-rouhtab").innerHTML=MK_ROUH.map(([el,q])=>ligne(el,q,tot[el],"ياءل",false)).join("");
+  document.getElementById("mk-khodtab").innerHTML=MK_ROUH.map(([el,q])=>ligne(el,q,tot[el],"طيش",true)).join("");
+}
+runMK();
+/* سر الخمس تهمان : méthode de travail (affichable) et noms modifiables gardés sur le téléphone */
+(function(){
+  const box=document.getElementById("mk-showmeth"), m=document.getElementById("mk-meth");
+  const maj=()=>{ m.hidden=!box.checked; }; box.addEventListener("change",maj); maj();
+})();
+
+/* ---------- Configuration des khatims (3×3 à 10×10) — méthode d'Aladji Diack ----------
+   (PM − constante) ÷ n = entrée (maison n°1), reste R ; +1 à partir de la maison n² − R·n + 1.
+   KC_E[n][R] = grille vérifiée (numéro de maison, +1 inclus) : valeur = entrée − 1 + KC_E.
+   Quand la règle du document ne donne pas un carré juste pour un reste, la grille est réarrangée
+   pour que toutes les lignes, colonnes (et diagonales, sauf 3×3 avec reste) soient justes. */
+const KC_E={"3":{"0":[[4,9,2],[3,5,7],[8,1,6]],"1":[[4,10,2],[3,5,8],[9,1,6]],"2":[[5,10,2],[3,6,8],[9,1,7]]},"4":{"0":[[8,11,14,1],[13,2,7,12],[3,16,9,6],[10,5,4,15]],"1":[[8,11,15,1],[14,2,7,12],[3,17,9,6],[10,5,4,16]],"2":[[8,12,15,1],[14,2,7,13],[3,17,10,6],[11,5,4,16]],"3":[[9,12,15,1],[14,2,8,13],[3,17,10,7],[11,6,4,16]]},"5":{"0":[[18,10,22,14,1],[12,4,16,8,25],[6,23,15,2,19],[5,17,9,21,13],[24,11,3,20,7]],"1":[[18,10,23,14,1],[12,4,16,8,26],[6,24,15,2,19],[5,17,9,22,13],[25,11,3,20,7]],"2":[[19,10,23,14,1],[12,4,17,8,26],[6,24,15,2,20],[5,18,9,22,13],[25,11,3,21,7]],"3":[[19,10,23,15,1],[13,4,17,8,26],[6,24,16,2,20],[5,18,9,22,14],[25,12,3,21,7]],"4":[[19,11,23,15,1],[13,4,17,9,26],[7,24,16,2,20],[5,18,10,22,14],[25,12,3,21,8]]},"6":{"0":[[18,12,22,23,35,1],[3,29,10,5,30,34],[13,4,31,28,11,24],[21,32,7,8,27,16],[20,9,26,33,6,17],[36,25,15,14,2,19]],"1":[[18,12,22,23,36,1],[3,29,10,5,30,35],[13,4,32,28,11,24],[21,33,7,8,27,16],[20,9,26,34,6,17],[37,25,15,14,2,19]],"3":[[18,12,23,24,36,1],[3,30,10,5,31,35],[13,4,32,29,11,25],[22,33,7,8,28,16],[21,9,27,34,6,17],[37,26,15,14,2,20]],"2":[[13,4,20,33,6,37],[24,31,21,22,7,8],[23,30,11,5,35,9],[34,1,32,15,12,19],[16,29,27,10,17,14],[3,18,2,28,36,26]],"4":[[19,16,27,8,25,20],[15,18,35,32,1,14],[30,5,3,28,37,12],[11,31,9,36,2,26],[6,23,17,7,29,33],[34,22,24,4,21,10]],"5":[[5,15,14,29,21,32],[26,10,8,16,20,36],[11,35,33,4,27,6],[24,12,25,30,2,23],[28,13,17,3,37,18],[22,31,19,34,9,1]]},"7":{"0":[[40,23,13,45,35,18,1],[32,15,5,37,27,10,49],[24,14,46,29,19,2,41],[16,6,38,28,11,43,33],[8,47,30,20,3,42,25],[7,39,22,12,44,34,17],[48,31,21,4,36,26,9]],"1":[[40,23,13,46,35,18,1],[32,15,5,37,27,10,50],[24,14,47,29,19,2,41],[16,6,38,28,11,44,33],[8,48,30,20,3,42,25],[7,39,22,12,45,34,17],[49,31,21,4,36,26,9]],"2":[[41,23,13,46,35,18,1],[32,15,5,38,27,10,50],[24,14,47,29,19,2,42],[16,6,39,28,11,44,33],[8,48,30,20,3,43,25],[7,40,22,12,45,34,17],[49,31,21,4,37,26,9]],"3":[[41,23,13,46,36,18,1],[33,15,5,38,27,10,50],[24,14,47,30,19,2,42],[16,6,39,28,11,44,34],[8,48,31,20,3,43,25],[7,40,22,12,45,35,17],[49,32,21,4,37,26,9]],"4":[[41,24,13,46,36,18,1],[33,15,5,38,28,10,50],[25,14,47,30,19,2,42],[16,6,39,29,11,44,34],[8,48,31,20,3,43,26],[7,40,23,12,45,35,17],[49,32,21,4,37,27,9]],"5":[[41,24,13,46,36,19,1],[33,16,5,38,28,10,50],[25,14,47,30,20,2,42],[17,6,39,29,11,44,34],[8,48,31,21,3,43,26],[7,40,23,12,45,35,18],[49,32,22,4,37,27,9]],"6":[[41,24,14,46,36,19,1],[33,16,5,38,28,11,50],[25,15,47,30,20,2,42],[17,6,39,29,12,44,34],[9,48,31,21,3,43,26],[7,40,23,13,45,35,18],[49,32,22,4,37,27,10]]},"8":{"0":[[61,14,19,36,32,47,50,1],[20,35,62,13,49,2,31,48],[46,29,4,51,15,64,33,18],[3,52,45,30,34,17,16,63],[56,7,42,25,37,22,59,12],[41,26,55,8,60,11,38,21],[23,40,9,58,6,53,28,43],[10,57,24,39,27,44,5,54]],"1":[[62,14,19,36,32,47,50,1],[20,35,63,13,49,2,31,48],[46,29,4,51,15,65,33,18],[3,52,45,30,34,17,16,64],[56,7,42,25,37,22,60,12],[41,26,55,8,61,11,38,21],[23,40,9,59,6,53,28,43],[10,58,24,39,27,44,5,54]],"2":[[62,14,19,36,32,47,51,1],[20,35,63,13,50,2,31,48],[46,29,4,52,15,65,33,18],[3,53,45,30,34,17,16,64],[57,7,42,25,37,22,60,12],[41,26,56,8,61,11,38,21],[23,40,9,59,6,54,28,43],[10,58,24,39,27,44,5,55]],"4":[[62,14,19,37,32,48,51,1],[20,36,63,13,50,2,31,49],[47,29,4,52,15,65,34,18],[3,53,46,30,35,17,16,64],[57,7,43,25,38,22,60,12],[42,26,56,8,61,11,39,21],[23,41,9,59,6,54,28,44],[10,58,24,40,27,45,5,55]],"6":[[62,14,20,37,33,48,51,1],[21,36,63,13,50,2,32,49],[47,30,4,52,15,65,34,19],[3,53,46,31,35,18,16,64],[57,7,43,26,38,23,60,12],[42,27,56,8,61,11,39,22],[24,41,9,59,6,54,29,44],[10,58,25,40,28,45,5,55]],"7":[[62,15,20,37,33,48,51,1],[21,36,63,14,50,2,32,49],[47,30,4,52,16,65,34,19],[3,53,46,31,35,18,17,64],[57,7,43,26,38,23,60,13],[42,27,56,8,61,12,39,22],[24,41,10,59,6,54,29,44],[11,58,25,40,28,45,5,55]],"5":[[56,17,51,41,26,64,6,4],[43,20,44,49,1,53,47,8],[15,7,62,10,61,16,31,63],[3,46,14,34,48,13,65,42],[32,52,24,22,37,60,2,36],[23,57,28,39,30,11,59,18],[38,45,9,58,27,29,5,54],[55,21,33,12,35,19,50,40]],"3":[[11,37,55,62,8,65,15,10],[13,47,4,22,46,21,52,58],[64,19,40,36,24,20,6,54],[12,63,3,50,32,29,51,23],[57,31,44,18,17,42,38,16],[43,35,45,25,27,28,26,34],[7,30,39,2,60,5,61,59],[56,1,33,48,49,53,14,9]]},"9":{"0":[[70,59,27,16,76,55,43,22,1],[50,39,28,6,66,54,33,12,81],[40,18,7,67,56,34,13,73,61],[60,29,17,77,46,44,23,2,71],[20,19,78,57,45,24,3,72,51],[30,8,68,47,25,14,74,62,41],[9,79,58,37,35,4,64,52,31],[10,69,48,36,15,75,53,42,21],[80,49,38,26,5,65,63,32,11]],"1":[[70,59,27,16,77,55,43,22,1],[50,39,28,6,66,54,33,12,82],[40,18,7,67,56,34,13,74,61],[60,29,17,78,46,44,23,2,71],[20,19,79,57,45,24,3,72,51],[30,8,68,47,25,14,75,62,41],[9,80,58,37,35,4,64,52,31],[10,69,48,36,15,76,53,42,21],[81,49,38,26,5,65,63,32,11]],"4":[[52,1,71,25,31,80,75,6,32],[49,19,44,58,14,76,73,12,28],[18,64,23,5,37,11,69,78,68],[17,77,55,39,48,61,9,13,54],[59,63,30,81,27,3,26,33,51],[2,38,45,72,40,56,43,57,20],[47,70,16,21,53,36,66,42,22],[79,34,29,10,41,35,4,67,74],[50,7,60,62,82,15,8,65,24]],"8":[[59,65,29,77,32,43,41,26,5],[27,55,7,17,56,62,40,82,31],[79,76,21,63,2,42,4,30,60],[34,49,6,38,24,81,70,8,67],[66,9,61,44,53,37,46,13,48],[45,73,57,52,33,22,36,58,1],[18,23,74,64,25,54,11,39,69],[35,12,75,3,80,16,78,50,28],[14,15,47,19,72,20,51,71,68]],"2":[[76,61,48,27,9,68,31,6,45],[47,24,35,37,62,72,20,58,16],[41,77,32,42,56,33,52,25,13],[60,17,74,3,29,73,39,53,23],[40,36,80,81,21,46,14,19,34],[67,65,5,38,12,1,63,51,69],[10,30,75,49,82,11,66,26,22],[28,7,18,44,43,59,15,78,79],[2,54,4,50,57,8,71,55,70]],"3":[[75,16,31,19,41,67,60,36,27],[12,71,50,40,17,77,3,23,79],[35,78,43,38,15,58,30,42,33],[37,26,10,25,63,52,11,76,72],[18,2,74,22,32,47,44,68,65],[51,13,4,46,48,29,81,80,20],[21,53,59,70,82,5,62,6,14],[69,49,45,73,8,9,24,34,61],[54,64,56,39,66,28,57,7,1]],"5":[[53,6,39,55,66,22,12,42,79],[40,65,19,31,54,3,64,73,25],[81,16,10,56,69,24,30,67,21],[72,17,41,38,27,57,43,71,8],[2,60,20,82,62,77,18,1,52],[23,75,61,9,5,48,74,45,34],[13,80,46,28,15,58,36,35,63],[76,4,68,49,32,7,50,29,59],[14,51,70,26,44,78,47,11,33]],"6":[[59,66,53,21,77,10,14,41,34],[30,23,9,63,81,48,74,40,7],[58,18,61,29,62,11,20,65,51],[1,78,43,13,44,33,39,67,57],[15,37,70,56,42,24,60,49,22],[79,64,3,27,4,75,71,35,17],[69,8,82,31,6,25,32,50,72],[12,45,16,80,54,73,46,2,47],[52,36,38,55,5,76,19,26,68]],"7":[[18,44,22,20,76,33,54,82,27],[55,40,74,1,38,66,42,49,11],[65,32,50,56,52,7,57,45,12],[59,8,2,78,73,14,58,17,67],[36,29,41,69,25,51,35,62,28],[5,81,47,30,16,60,77,26,34],[53,46,80,10,61,71,3,9,43],[15,24,39,64,31,68,37,23,75],[70,72,21,48,4,6,13,63,79]]},"10":{"0":[[4,10,11,14,88,89,94,95,99,1],[96,22,80,73,32,70,27,81,19,5],[92,77,36,42,62,63,67,33,24,9],[86,71,64,50,53,56,43,37,30,15],[83,29,60,55,44,49,54,41,72,18],[17,75,40,45,58,51,48,61,26,84],[16,25,35,52,47,46,57,66,76,85],[8,23,68,59,39,38,34,65,78,93],[3,82,21,28,69,31,74,20,79,98],[100,91,90,87,13,12,7,6,2,97]],"1":[[38,59,7,71,66,89,28,17,39,92],[25,94,84,10,74,29,100,5,9,76],[81,3,88,78,54,24,82,61,12,23],[65,101,32,20,4,62,51,80,64,27],[30,47,95,16,40,43,31,87,72,45],[56,69,8,55,1,79,13,77,85,63],[36,26,52,98,15,75,34,70,33,67],[90,42,49,68,57,11,48,14,41,86],[2,19,18,53,99,44,97,60,93,21],[83,46,73,37,96,50,22,35,58,6]],"2":[[41,70,73,84,17,98,2,36,34,52],[33,44,72,91,92,30,46,16,23,60],[25,67,62,80,64,71,6,45,55,32],[76,85,94,21,53,7,79,18,9,65],[14,89,10,63,42,69,68,50,99,3],[100,75,15,61,66,22,58,87,19,4],[56,12,51,24,88,11,95,93,28,49],[31,13,48,74,38,90,35,37,82,59],[77,47,39,1,27,26,40,96,57,97],[54,5,43,8,20,83,78,29,101,86]],"3":[[93,15,100,74,33,83,12,20,73,5],[53,9,30,67,101,77,24,29,70,48],[22,96,17,39,65,42,99,62,55,11],[50,94,56,27,45,57,66,3,85,25],[1,13,81,84,43,38,90,10,68,80],[75,18,51,54,7,95,47,40,52,69],[86,87,4,36,31,16,61,82,41,64],[2,76,89,44,8,46,72,79,32,60],[28,37,59,49,97,19,14,91,26,88],[98,63,21,34,78,35,23,92,6,58]],"4":[[32,37,24,84,38,86,92,82,9,25],[6,69,48,83,85,33,3,97,81,4],[43,90,54,45,40,29,27,58,57,66],[11,76,50,21,35,15,93,70,39,99],[78,16,98,49,87,46,12,62,5,56],[7,2,64,22,26,51,100,73,101,63],[75,71,42,18,89,94,17,1,30,72],[74,80,19,96,60,28,65,20,44,23],[95,55,31,14,41,59,53,36,91,34],[88,13,79,77,8,68,47,10,52,67]],"5":[[4,10,11,14,89,90,95,96,100,1],[97,22,81,74,32,71,27,82,19,5],[93,78,36,42,63,64,68,33,24,9],[87,72,65,50,54,57,43,37,30,15],[84,29,61,56,44,49,55,41,73,18],[17,76,40,45,59,52,48,62,26,85],[16,25,35,53,47,46,58,67,77,86],[8,23,69,60,39,38,34,66,79,94],[3,83,21,28,70,31,75,20,80,99],[101,92,91,88,13,12,7,6,2,98]],"6":[[38,11,19,95,28,36,26,98,77,83],[27,63,67,7,96,13,44,55,45,94],[15,10,69,51,4,71,91,40,101,59],[86,64,100,75,3,89,6,57,9,22],[68,49,12,29,79,78,82,66,32,16],[8,85,97,47,74,30,54,17,43,56],[93,65,23,35,90,20,76,25,60,24],[53,88,61,48,73,70,1,34,46,37],[92,58,21,52,62,5,81,39,14,87],[31,18,42,72,2,99,50,80,84,33]],"7":[[33,44,17,96,64,16,94,37,93,18],[22,74,97,61,4,48,81,14,77,34],[91,73,68,1,45,35,50,11,79,59],[58,60,25,67,72,21,43,47,20,99],[87,19,95,5,15,101,9,92,6,83],[30,70,32,26,88,80,53,56,65,12],[36,24,52,57,23,40,28,78,98,76],[27,63,69,62,84,29,39,85,13,41],[90,10,2,51,71,100,49,3,54,82],[38,75,55,86,46,42,66,89,7,8]],"8":[[64,73,95,45,93,77,16,22,13,15],[79,51,19,56,76,72,37,3,42,78],[91,88,25,68,84,10,9,24,100,14],[2,40,81,70,67,26,90,63,8,66],[54,57,74,35,59,80,7,30,89,28],[29,44,20,31,71,55,92,46,60,65],[34,87,27,83,6,11,32,82,53,98],[61,12,38,41,1,97,96,94,4,69],[47,18,49,36,17,62,101,50,58,75],[52,43,85,48,39,23,33,99,86,5]],"9":[[14,60,54,20,83,52,39,74,25,93],[42,33,24,96,19,101,57,86,21,35],[48,71,17,94,34,72,87,18,64,9],[75,85,13,58,2,69,37,63,89,23],[53,5,76,7,77,70,38,16,92,80],[91,55,97,6,36,62,29,27,32,79],[43,67,81,98,8,12,68,73,15,49],[1,50,90,41,95,44,26,56,46,65],[100,4,59,28,78,10,45,40,99,51],[47,84,3,66,82,22,88,61,31,30]]}};
+const KC_ADJ={"6": [2, 4, 5], "8": [3, 5], "9": [2, 3, 4, 5, 6, 7, 8], "10": [1, 2, 3, 4, 6, 7, 8, 9]};
+const KC_NOM={3:"Moussalas · مثلث",4:"Mourabbah · مربع",5:"Moukhammas · مخمس",6:"Moussadis · مسدس",7:"Moussabbi'a · مسبع",8:"Mouthammin · مثمن",9:"Moutassi'ou · متسع",10:"Mou'ashir · معشر"};
+let kcN=3;
+const kcConst=n=>n*(n*n-1)/2;
+const kcAr=x=>String(x).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+function kcPM(){
+  const t=document.getElementById("kc-pm").value.trim();
+  if(/^\d+$/.test(t)) return parseInt(t,10);
+  let v=0,c=0; for(const ch of t){ const a=ch==="ء"||ch==="ئ"||ch==="ؤ"?1:ABJAD_OCC[ch]; if(a){v+=a;c++;} }
+  return c?v:NaN;
+}
+function runKC(){
+  const out=document.getElementById("kc-out"), err=document.getElementById("kc-err"); err.textContent="";
+  const n=kcN, C=kcConst(n), PM=kcPM();
+  if(!Number.isInteger(PM)||PM<C+n){ err.textContent=`Le PM doit être au moins ${C+n}.`; out.hidden=true; return; }
+  const D=PM-C, entree=Math.floor(D/n), R=D%n, sortie=entree+n*n-1+(R?1:0);
+  const E=KC_E[n][R], g=E.map(r=>r.map(o=>entree-1+o));
+  let st=`${PM} − ${C} = ${D}\n${D} ÷ ${n} = ${entree}   R = ${R}\nEntrée ${entree} · Sortie ${sortie}`;
+  if(R) st+=`\n+1 à partir de la maison ${n*n-R*n+1}`;
+  const fs=n<=5?"min(4.4vw,20px)":n<=7?"min(3.4vw,16px)":n<=9?"min(2.9vw,13px)":"min(2.6vw,12px)";
+  let h=`<div class="card"><h3>${KC_NOM[n]}</h3><pre class="steps">${esc(st)}</pre>`;
+  const ord=document.getElementById("kc-ordre").checked, kseuil=n*n-R*n+1;
+  const maison=e=>(R&&e>kseuil)?e-1:e;
+  h+=`<div class="grid" style="grid-template-columns:repeat(${n},1fr);font-size:${fs}">`+g.map((r,i)=>r.map((v,j)=>`<div>${v}${ord?`<small>${maison(E[i][j])}</small>`:""}</div>`).join("")).join("")+`</div>`;
+  h+=renderVerdict(g,PM,{sansDoublons:true,sansDiagonales:(n===3&&R>0)});
+  if(KC_ADJ[n]&&KC_ADJ[n].includes(R)) h+=`<p class="verdict ok" style="background:rgba(176,138,53,.14);color:var(--gold)">Modèle ajusté pour ce reste</p>`;
+  if(document.getElementById("kc-arabe").checked){
+    h+=`<h3 style="margin-top:6px">بالأرقام العربية</h3><div class="grid ar" dir="ltr" style="grid-template-columns:repeat(${n},1fr);font-size:${fs}">`+g.map(r=>r.map(v=>`<div>${kcAr(v)}</div>`).join("")).join("")+`</div>`;
+  }
+  lastText.kc=`${KC_NOM[n]} — PM ${PM}\n\n`+g.map(r=>r.join("  ")).join("\n");
+  h+=actions("kc")+`</div>`;
+  out.innerHTML=h; out.hidden=false;
+}
+document.querySelectorAll("#kc-tailles button").forEach(b=>b.addEventListener("click",()=>{
+  kcN=+b.dataset.n; document.querySelectorAll("#kc-tailles button").forEach(x=>x.classList.toggle("on",x===b)); runKC(); }));
+document.getElementById("kc-go").addEventListener("click",runKC);
+document.getElementById("kc-pm").addEventListener("input",runKC);
+document.getElementById("kc-arabe").addEventListener("change",runKC);
+document.getElementById("kc-ordre").addEventListener("change",runKC);
+runKC();
+["c1","c2","c3"].forEach(run);
+showTab(location.hash.slice(1));
+
+/* hors ligne (PWA) */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+<script src="techniques.js"></script>
+</body>
+</html>
