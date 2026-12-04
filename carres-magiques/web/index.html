@@ -133,7 +133,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .invoc{font-size:19px;line-height:2.1;white-space:pre-wrap;text-align:right}
 .txt{font-size:15.5px;line-height:1.6;margin:0 0 8px}
 .schema{display:block;max-width:100%;margin:14px auto 0;border-radius:12px}
-#k5-sums,#cp-detailTalib,#cp-detailMatloub,#cp-detailFinal,#zd-nameBlockNote{display:none}
+#k5-sums,#cp-detailTalib,#cp-detailMatloub,#cp-detailFinal{display:none}
 @media (min-width:560px){ .tiles{grid-template-columns:1fr 1fr 1fr} }
 #gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
   background:#0f3d2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23d6b25e' stroke-opacity='.12' stroke-width='1'%3E%3Crect x='14' y='14' width='28' height='28'/%3E%3Crect x='14' y='14' width='28' height='28' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E")}
@@ -534,38 +534,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
   </div>
 </section>
 
-<!-- ============ ZODIAQUE ============ -->
-<section id="zd" hidden>
-  <div class="card">
-    <div class="seg"><button type="button" id="zd-btnOcc" class="on">Occidentale</button><button type="button" id="zd-btnOri">Orientale</button></div>
-    <div class="inputs">
-      <label>Nom du talib (طالب)<input type="text" id="zd-talib" dir="rtl" placeholder="اكتب الاسم هنا"></label>
-      <label>Nom du matloub (مطلوب)<input type="text" id="zd-matloub" dir="rtl" placeholder="اكتب الاسم هنا"></label>
-    </div>
-    <div class="err" id="zd-errMsg" style="display:none">Veuillez entrer les deux noms.</div>
-    <button class="btn" id="zd-go">Calculer</button>
-  </div>
-  <div class="res" id="zd-resultSection" style="display:none">
-    <div class="card"><h3>Zodiaque</h3><div class="kv" id="zd-zodTalib"></div><div class="kv" id="zd-zodMatloub"></div></div>
-    <div class="card"><h3>Entrelacement des noms</h3><div class="letters" id="zd-nameBlock"></div><p class="hint" id="zd-nameBlockNote"></p></div>
-    <div class="card"><h3>Entrelacement des zodiaques</h3><div class="letters" id="zd-zodBlock"></div></div>
-    <div class="card"><h3>Fusion (zodiaque + noms)</h3><div class="letters" id="zd-fusionBlock"></div></div>
-    <div class="card"><h3>Allumage (chaque lettre + sa compatible)</h3><div class="pairbox" id="zd-allumeBlock"></div></div>
-    <div class="card"><h3>PM global &amp; carré (Ka'abou)</h3><div class="kv" id="zd-pmGlobal"></div><div class="kv" id="zd-expansion"></div><div class="kv" id="zd-kaabou"></div></div>
-    <div class="card"><h3>Blocs finaux (base des 9 rauhane)</h3>
-      <div class="blocks"><div><span class="lbl">Bloc talib</span><span id="zd-finalTalib"></span></div><div><span class="lbl">Bloc matloub</span><span id="zd-finalMatloub"></span></div></div>
-    </div>
-    <div class="card"><h3>9 rauhane — Talib</h3><div id="zd-rauhaneTalib"></div></div>
-    <div class="card"><h3>9 rauhane — Matloub</h3><div id="zd-rauhaneMatloub"></div></div>
-    <div class="card"><h3>Texte d'invocation (976)</h3>
-      <div id="zd-invocationText" class="invoc" dir="rtl"></div></div>
-    <div class="card"><h3>Méthode d'utilisation</h3>
-      <p class="txt">Écrire les lettres allumées sur un tissu de la couleur du zodiaque du matloub, mettre de l'huile d'olive dessus, et le jeter sur le feu en faisant les zikr.</p>
-      <p class="txt"><b>Nb :</b> à répéter pendant 12 jours.</p>
-      <img src="zodiaque.jpg" alt="Schéma du sceau" class="schema">
-    </div>
-  </div>
-</section>
 </main>
 
 <script src="activation.js"></script>
@@ -765,7 +733,6 @@ const KHAWATIM=[
   {id:"k5",t:"Khatim 5×5",size:"5×5",n:5,mark:[[0,0],[1,1],[3,3],[4,4],[0,4],[4,0]],empty:[[2,2]]},
   {id:"cp",t:"Rakoun Hakim",size:"4×4",ar:"طالب · مطلوب",n:4,mark:[[0,0],[1,1],[2,2],[3,3]]},
   {id:"mr",t:"سر المربعات",size:"4×4",ar:"16 بيتاً",n:4,mark:[[1,2],[2,1]],empty:[[0,3]]},
-  {id:"zd",t:"Zodiaque",ar:"طالب · مطلوب",zod:true},
 ];
 const AR_RE=/[؀-ۿ]/;
 function motif(k){
