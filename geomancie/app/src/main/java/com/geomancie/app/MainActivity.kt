@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
                                 retour()
                             }
                             Ecran.Admin -> com.geomancie.app.ui.EcranAdmin(onRetour = ::retour)
-                            Ecran.Tirage -> EcranTirage(onRetour = ::retour) { client, question, meres ->
+                            Ecran.Tirage -> com.geomancie.app.modes.TirageAvecModes(onRetour = ::retour) { client, question, meres ->
                                 val c = Consultation(
                                     id = System.currentTimeMillis(),
                                     date = System.currentTimeMillis(),

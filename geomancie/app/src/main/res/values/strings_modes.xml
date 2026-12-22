@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes des modes « par le moment » et « date de naissance » -->
+<resources>
+    <string name="modes_classique">Tirage manuel</string>
+    <string name="modes_moment">Par le moment</string>
+    <string name="modes_naissance">Naissance</string>
+    <string name="modes_titre_moment">Tirage par le moment</string>
+    <string name="modes_titre_naissance">Date de naissance</string>
+    <string name="modes_nom">Nom (facultatif)</string>
+    <string name="modes_question">Question (facultatif)</string>
+    <string name="modes_jour">Jour</string>
+    <string name="modes_mois">Mois</string>
+    <string name="modes_annee">Année</string>
+    <string name="modes_heure">Heure</string>
+    <string name="modes_minute">Minute</string>
+    <string name="modes_maintenant">Prendre l\'heure actuelle</string>
+    <string name="modes_calcul">Calcul des quatre Mères</string>
+    <string name="modes_regle">Le reste de la division par 16 donne la figure (reste 0 → figure 16, Moussa).</string>
+    <string name="modes_n_amj">Année + mois + jour</string>
+    <string name="modes_n_heure">Heure</string>
+    <string name="modes_n_minute">Minute</string>
+    <string name="modes_n_somme3">Somme des trois</string>
+    <string name="modes_n_jour">Jour</string>
+    <string name="modes_n_mois">Mois</string>
+    <string name="modes_n_annee">Année</string>
+    <string name="modes_n_somme_jma">Jour + mois + année</string>
+    <string name="modes_reste">reste %d</string>
+    <string name="modes_mere">Mère %d</string>
+    <string name="modes_date_invalide">Date ou heure invalide.</string>
+    <string name="modes_niveau1">Date</string>
+    <string name="modes_niveau2">Date et heure</string>
+    <string name="modes_niveau3">Date, heure et lieu</string>
+    <string name="modes_lieu">Lieu de naissance</string>
+    <string name="modes_chercher">Chercher une ville</string>
+    <string name="modes_aucune_ville">Aucune ville trouvée : saisissez les coordonnées.</string>
+    <string name="modes_manuel">Saisir les coordonnées à la main</string>
+    <string name="modes_latitude">Latitude (nord +)</string>
+    <string name="modes_longitude">Longitude (est +)</string>
+    <string name="modes_decalage">Décalage horaire en heures (ex. 0)</string>
+    <string name="modes_heure_utilisee">Heure utilisée pour les figures</string>
+    <string name="modes_heure_exacte">Heure locale exacte (longitude)</string>
+    <string name="modes_heure_legale">Heure légale du lieu</string>
+    <string name="modes_conversion">Heure légale %1$s (%2$s) → heure locale exacte %3$s</string>
+    <string name="modes_astro_titre">Ascendant et Lune</string>
+    <string name="modes_astro_note">Information astrologique seulement : cette section ne change jamais les figures.</string>
+    <string name="modes_ascendant">Ascendant</string>
+    <string name="modes_lune">Lune</string>
+    <string name="modes_choisir_ville">Choisissez une ville dans la liste ou saisissez les coordonnées.</string>
+    <string name="modes_question_moment">Moment : %s</string>
+    <string name="modes_question_naissance">Naissance : %s</string>
+    <string name="modes_coord">Lat. %1$s · Long. %2$s · %3$s</string>
+</resources>

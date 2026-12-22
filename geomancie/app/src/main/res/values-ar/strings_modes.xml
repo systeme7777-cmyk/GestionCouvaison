@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes des modes « par le moment » et « date de naissance » -->
+<resources>
+    <string name="modes_classique">ضربة يدوية</string>
+    <string name="modes_moment">حسب الوقت</string>
+    <string name="modes_naissance">الميلاد</string>
+    <string name="modes_titre_moment">الضربة حسب الوقت</string>
+    <string name="modes_titre_naissance">تاريخ الميلاد</string>
+    <string name="modes_nom">الاسم (اختياري)</string>
+    <string name="modes_question">السؤال (اختياري)</string>
+    <string name="modes_jour">اليوم</string>
+    <string name="modes_mois">الشهر</string>
+    <string name="modes_annee">السنة</string>
+    <string name="modes_heure">الساعة</string>
+    <string name="modes_minute">الدقيقة</string>
+    <string name="modes_maintenant">استعمال الوقت الحالي</string>
+    <string name="modes_calcul">حساب الأمهات الأربع</string>
+    <string name="modes_regle">باقي القسمة على 16 يعطي الشكل (الباقي 0 ← الشكل 16، موسى).</string>
+    <string name="modes_n_amj">السنة + الشهر + اليوم</string>
+    <string name="modes_n_heure">الساعة</string>
+    <string name="modes_n_minute">الدقيقة</string>
+    <string name="modes_n_somme3">مجموع الثلاثة</string>
+    <string name="modes_n_jour">اليوم</string>
+    <string name="modes_n_mois">الشهر</string>
+    <string name="modes_n_annee">السنة</string>
+    <string name="modes_n_somme_jma">اليوم + الشهر + السنة</string>
+    <string name="modes_reste">الباقي %d</string>
+    <string name="modes_mere">الأم %d</string>
+    <string name="modes_date_invalide">تاريخ أو وقت غير صالح.</string>
+    <string name="modes_niveau1">التاريخ</string>
+    <string name="modes_niveau2">التاريخ والساعة</string>
+    <string name="modes_niveau3">التاريخ والساعة والمكان</string>
+    <string name="modes_lieu">مكان الميلاد</string>
+    <string name="modes_chercher">البحث عن مدينة</string>
+    <string name="modes_aucune_ville">لم يتم العثور على مدينة: أدخل الإحداثيات.</string>
+    <string name="modes_manuel">إدخال الإحداثيات يدويًا</string>
+    <string name="modes_latitude">خط العرض (شمال +)</string>
+    <string name="modes_longitude">خط الطول (شرق +)</string>
+    <string name="modes_decalage">فارق التوقيت بالساعات (مثلًا 0)</string>
+    <string name="modes_heure_utilisee">الوقت المستعمل للأشكال</string>
+    <string name="modes_heure_exacte">الوقت المحلي الدقيق (خط الطول)</string>
+    <string name="modes_heure_legale">الوقت الرسمي للمكان</string>
+    <string name="modes_conversion">الوقت الرسمي %1$s (%2$s) ← الوقت المحلي الدقيق %3$s</string>
+    <string name="modes_astro_titre">الطالع والقمر</string>
+    <string name="modes_astro_note">معلومة فلكية فقط: هذا القسم لا يغير الأشكال أبدًا.</string>
+    <string name="modes_ascendant">الطالع</string>
+    <string name="modes_lune">القمر</string>
+    <string name="modes_choisir_ville">اختر مدينة من القائمة أو أدخل الإحداثيات.</string>
+    <string name="modes_question_moment">الوقت: %s</string>
+    <string name="modes_question_naissance">الميلاد: %s</string>
+    <string name="modes_coord">عرض %1$s · طول %2$s · %3$s</string>
+</resources>
