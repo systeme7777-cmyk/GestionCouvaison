@@ -5,6 +5,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,7 +72,8 @@ fun TirageAvecModes(
     var mode by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         SelecteurModes(mode) { mode = it }
-        Box(Modifier.weight(1f)) {
+        // La barre du haut de chaque écran ajoute déjà la marge de la barre d'état : on la retire ici pour éviter un double espace
+        Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)) {
             when (mode) {
                 0 -> EcranTirage(onRetour = onRetour, onReveler = onReveler)
                 1 -> ModeMoment(onRetour, onReveler)
@@ -187,7 +191,7 @@ private fun ChampsHeure(s: SaisieMoment) {
     }
 }
 
-private fun deux(n: Int) = "%02d".format(n)
+private fun deux(n: Int) = String.format(java.util.Locale.ROOT, "%02d", n)
 private fun texteMoment(m: ModesCalcul.Moment) = "${deux(m.jour)}/${deux(m.mois)}/${m.annee} ${deux(m.heure)}:${deux(m.minute)}"
 
 // ------------------------------------------------------------------ Carte du calcul
@@ -281,9 +285,17 @@ internal fun ModeNaissance(
     var heureExacte by rememberSaveable { mutableStateOf(true) }
 
     LaunchedEffect(niveau) {
-        if (niveau == 3 && villes == null) villes = withContext(Dispatchers.IO) { Villes.charger(ctx) }
+        // En cas d'échec de lecture, liste vide : la saisie manuelle des coordonnées reste possible
+        if (niveau == 3 && villes == null) villes = withContext(Dispatchers.IO) { runCatching { Villes.charger(ctx) }.getOrDefault(emptyList()) }
     }
-    val resultats = remember(recherche, villes) { villes?.let { Villes.chercher(it, recherche) } ?: emptyList() }
+    // Recherche en arrière-plan, un court instant après la dernière lettre tapée (évite de bloquer l'écran)
+    var resultats by remember { mutableStateOf<List<Villes.Resultat>>(emptyList()) }
+    LaunchedEffect(recherche, villes) {
+        val v = villes
+        if (v == null || recherche.length < 2) { resultats = emptyList(); return@LaunchedEffect }
+        kotlinx.coroutines.delay(250)
+        resultats = withContext(Dispatchers.Default) { runCatching { Villes.chercher(v, recherche) }.getOrDefault(emptyList()) }
+    }
 
     // Lieu (niveau 3) : coordonnées et fuseau, depuis la ville choisie ou la saisie manuelle
     val lieu: Triple<Double, Double, TimeZone>? = when {
@@ -366,7 +378,7 @@ internal fun ModeNaissance(
                         Carte(Modifier.fillMaxWidth(), bordure = Couleurs.Accent) {
                             Text("${c.nomTrouve} — ${c.ville.nomPays}", style = MaterialTheme.typography.titleMedium, color = Couleurs.Texte)
                             Text(
-                                stringResource(R.string.modes_coord, "%.4f".format(c.ville.latitude), "%.4f".format(c.ville.longitude), c.ville.fuseau),
+                                stringResource(R.string.modes_coord, String.format(java.util.Locale.ROOT, "%.4f", c.ville.latitude), String.format(java.util.Locale.ROOT, "%.4f", c.ville.longitude), c.ville.fuseau),
                                 style = MaterialTheme.typography.bodyMedium, color = Couleurs.Texte2,
                             )
                         }

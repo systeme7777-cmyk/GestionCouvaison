@@ -21,7 +21,7 @@ object HeureLieu {
     fun fuseauFixe(decalageMinutes: Int): TimeZone {
         val signe = if (decalageMinutes < 0) "-" else "+"
         val a = kotlin.math.abs(decalageMinutes)
-        return TimeZone.getTimeZone("GMT$signe%02d:%02d".format(a / 60, a % 60))
+        return TimeZone.getTimeZone(String.format(java.util.Locale.ROOT, "GMT%s%02d:%02d", signe, a / 60, a % 60))
     }
 
     /** Décalage du fuseau à cet instant, en minutes. */
@@ -46,6 +46,6 @@ object HeureLieu {
     fun texteDecalage(minutes: Int): String {
         val signe = if (minutes < 0) "−" else "+"
         val a = kotlin.math.abs(minutes)
-        return if (a % 60 == 0) "UTC$signe${a / 60}" else "UTC$signe${a / 60}:%02d".format(a % 60)
+        return if (a % 60 == 0) "UTC$signe${a / 60}" else "UTC$signe${a / 60}:" + String.format(java.util.Locale.ROOT, "%02d", a % 60)
     }
 }

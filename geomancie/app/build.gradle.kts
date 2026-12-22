@@ -13,8 +13,8 @@ android {
         applicationId = "com.geomancie.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 16
-        versionName = "1.8.0"
+        versionCode = 17
+        versionName = "1.9.1"
     }
 
     buildTypes {
