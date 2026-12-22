@@ -1,0 +1,7 @@
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/data/villes.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=604800
