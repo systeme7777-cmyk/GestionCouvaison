@@ -534,6 +534,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
   </div>
 </section>
 
+<!-- ============ ÉLÉMENTS DES LETTRES (feu · terre · air · eau) ============ -->
+<section id="el" hidden>
+  <div class="card">
+    <div class="seg"><button type="button" id="el-occ" class="on">Occidentale</button><button type="button" id="el-ori">Orientale</button></div>
+    <div class="inputs">
+      <label>Phrase en arabe<input type="text" dir="rtl" id="el-txt" value="بسم الله الرحمن الرحيم"></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="el-ta" checked> <span>Compter <bdi class="ar">ة</bdi> = 400, comme <bdi class="ar">ت</bdi> · décoché : 5, comme <bdi class="ar">ه</bdi></span></label>
+    <div class="err" id="el-err"></div>
+  </div>
+  <div id="el-out" hidden></div>
+</section>
 </main>
 
 <script src="activation.js"></script>
@@ -733,6 +745,7 @@ const KHAWATIM=[
   {id:"k5",t:"Khatim 5×5",size:"5×5",n:5,mark:[[0,0],[1,1],[3,3],[4,4],[0,4],[4,0]],empty:[[2,2]]},
   {id:"cp",t:"Rakoun Hakim",size:"4×4",ar:"طالب · مطلوب",n:4,mark:[[0,0],[1,1],[2,2],[3,3]]},
   {id:"mr",t:"سر المربعات",size:"4×4",ar:"16 بيتاً",n:4,mark:[[1,2],[2,1]],empty:[[0,3]]},
+  {id:"el",t:"Éléments des lettres",ar:"نار · تراب · هواء · ماء",n:4,mark:[[0,0],[1,1],[2,2],[3,3]],empty:[]},
 ];
 const AR_RE=/[؀-ۿ]/;
 function motif(k){
@@ -1212,6 +1225,37 @@ showTab(location.hash.slice(1));
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
+
+/* ---------- Éléments des lettres ----------
+   Les lettres suivent l'ordre abjad ; les éléments tournent feu, terre, air, eau.
+   Occidental (ordre maghrébin) : نار ا ه ط م ف س ذ · تراب ب و ي ن ض ت ظ · هواء ج ز ك ص ق ث غ · ماء د ح ل ع ر خ ش
+   Oriental   (ordre mashriqi)  : نار ا ه ط م ف ش ذ · تراب ب و ي ن ص ت ض · هواء ج ز ك س ق ث ظ · ماء د ح ل ع ر خ غ */
+const EL_NOMS=[["نار","Feu","🔥"],["تراب","Terre","⛰️"],["هواء","Air","💨"],["ماء","Eau","💧"]];
+const EL_ORDRE={occ:"ابجدهوزحطيكلمنصعفضقرستثخذظغش", ori:"ابجدهوزحطيكلمنسعفصقرشتثخذضظغ"};
+const EL_NORM={"ى":"ي","ئ":"ي","ؤ":"و","أ":"ا","إ":"ا","آ":"ا","ء":"ا","ٱ":"ا"};
+let elsys="occ";
+function runEL(){
+  const out=document.getElementById("el-out"), err=document.getElementById("el-err"); err.textContent="";
+  const txt=document.getElementById("el-txt").value, ta=document.getElementById("el-ta").checked;
+  const ordre=EL_ORDRE[elsys], tb=elsys==="occ"?ABJAD_OCC:ABJAD_ORI;
+  const E=EL_NOMS.map(()=>({l:[],t:0}));
+  for(let ch of txt){ ch=ch==="ة"?(ta?"ت":"ه"):(EL_NORM[ch]||ch); const i=ordre.indexOf(ch); if(i<0) continue; const e=E[i%4]; e.l.push(ch); e.t+=tb[ch]; }
+  const nb=E.reduce((a,e)=>a+e.l.length,0), total=E.reduce((a,e)=>a+e.t,0);
+  if(!nb){ err.textContent="Écris une phrase en lettres arabes."; out.hidden=true; return; }
+  const maxN=Math.max(...E.map(e=>e.l.length)), dom=EL_NOMS.filter((_,i)=>E[i].l.length===maxN).map(x=>x[1]+" "+x[2]).join(" · ");
+  let h=`<div class="card"><h3>Lettres classées par élément</h3><table class="mkt">`;
+  EL_NOMS.forEach(([ar,fr,ic],i)=>{ h+=`<tr><th><span class="ar">${ar}</span><br><small style="font-size:12px;color:var(--ink)">${ic} ${fr}</small></th><td class="ar" dir="rtl" style="font-size:20px;letter-spacing:2px">${E[i].l.join(" ")||"—"}</td><td class="num"><small style="font-size:11px;font-weight:600;color:var(--ink)">${E[i].l.length} lettre${E[i].l.length>1?"s":""}</small><br>${E[i].t}</td></tr>`; });
+  h+=`<tr class="tot"><th>Total</th><td>${nb} lettres</td><td class="num">${total}</td></tr></table>`;
+  h+=`<p class="txt" style="margin-top:12px">Élément dominant : <b>${dom}</b></p></div>`;
+  h+=`<div class="card"><h3>Lettres de chaque élément (${elsys==="occ"?"occidental":"oriental"})</h3><table class="mkt">`+
+    EL_NOMS.map(([ar],i)=>`<tr><th class="ar">${ar}</th><td class="ar" dir="rtl" style="font-size:18px;letter-spacing:3px">${[...ordre].filter((_,k)=>k%4===i).join(" ")}</td></tr>`).join("")+`</table></div>`;
+  lastText.el=`${txt.trim()}\n\n`+EL_NOMS.map(([ar,fr],i)=>`${ar} (${fr}) : ${E[i].l.join(" ")||"—"} = ${E[i].t}`).join("\n")+`\nTotal = ${total}`;
+  out.innerHTML=h+`<div class="card">${actions("el")}</div>`; out.hidden=false;
+}
+document.querySelectorAll("#el input").forEach(e=>e.addEventListener(e.type==="checkbox"?"change":"input",runEL));
+document.getElementById("el-occ").addEventListener("click",()=>{elsys="occ";document.getElementById("el-occ").classList.add("on");document.getElementById("el-ori").classList.remove("on");runEL();});
+document.getElementById("el-ori").addEventListener("click",()=>{elsys="ori";document.getElementById("el-ori").classList.add("on");document.getElementById("el-occ").classList.remove("on");runEL();});
+runEL();
 </script>
 <script src="techniques.js"></script>
 </body>
