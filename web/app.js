@@ -312,11 +312,65 @@ const stock = {
   lire(k, def) { try { const v = localStorage.getItem('astro_' + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
   ecrire(k, v) { try { localStorage.setItem('astro_' + k, JSON.stringify(v)); } catch (e) { /* stockage plein ou bloqué */ } },
 };
+// ---- Copies de secours de l'identifiant et de l'activation.
+// Safari et Chrome peuvent effacer le stockage local : on garde aussi une copie dans
+// IndexedDB, le cache et un cookie, et on recopie partout au démarrage.
+const SECOURS = ['appareil', 'active'];
+const cookie = {
+  lire(k) { const m = document.cookie.match(new RegExp('(?:^|; )astro_' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : null; },
+  ecrire(k, v) { try { document.cookie = `astro_${k}=${encodeURIComponent(v)}; max-age=34560000; path=/; samesite=lax; secure`; } catch (e) { /* */ } },
+};
+function idb() {
+  return new Promise((ok, ko) => {
+    try {
+      const r = indexedDB.open('astro', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => ko(r.error);
+    } catch (e) { ko(e); }
+  });
+}
+async function idbLire(k) {
+  const db = await idb();
+  return new Promise(ok => { const t = db.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => ok(t.result == null ? null : t.result); t.onerror = () => ok(null); });
+}
+async function idbEcrire(k, v) {
+  const db = await idb();
+  return new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(); t.onerror = () => ok(); });
+}
+const urlSecours = k => new URL('__astro/' + k, location.href).toString();
+async function cacheLire(k) { const r = await (await caches.open('astro-secours')).match(urlSecours(k)); return r ? r.text() : null; }
+async function cacheEcrire(k, v) { await (await caches.open('astro-secours')).put(urlSecours(k), new Response(v)); }
+function sauverPartout(k, v) {
+  const t = JSON.stringify(v);
+  cookie.ecrire(k, t);
+  idbEcrire(k, t).catch(() => {});
+  if (window.caches) cacheEcrire(k, t).catch(() => {});
+}
+async function restaurerSecours() {
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* */ }
+  for (const k of SECOURS) {
+    let v = stock.lire(k, null);
+    if (v === null || v === false) {
+      const copies = [cookie.lire(k)];
+      try { copies.push(await idbLire(k)); } catch (e) { /* */ }
+      try { if (window.caches) copies.push(await cacheLire(k)); } catch (e) { /* */ }
+      for (const c of copies) {
+        if (c == null) continue;
+        try { const x = JSON.parse(c); if (x !== null && x !== false) { v = x; break; } } catch (e) { /* */ }
+      }
+    }
+    if (v !== null && v !== false) { stock.ecrire(k, v); sauverPartout(k, v); }
+  }
+}
+function marquerActive() { stock.ecrire('active', true); sauverPartout('active', true); }
+
 function identifiantAppareil() {
   let id = stock.lire('appareil', null);
   if (!id) {
     id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)) + '-web';
     stock.ecrire('appareil', id);
+    sauverPartout('appareil', id);
   }
   return id;
 }
@@ -356,13 +410,13 @@ async function statutActivation() {
   const r = await appel('astro_statut', { p_code: ETAT.code, p_appareil: identifiantAppareil() });
   if (r === null) return null;
   const actif = r === 'true';
-  if (actif) stock.ecrire('active', true);
+  if (actif) marquerActive();
   return actif;
 }
 async function activerCode(code) {
   const r = await appel('astro_activer', { p_code: code.trim(), p_appareil: identifiantAppareil() });
   if (r === null) return 'reseau';
-  if (r === 'ok') { stock.ecrire('active', true); return 'ok'; }
+  if (r === 'ok') { marquerActive(); return 'ok'; }
   return r === 'deja_utilise' ? 'deja' : 'invalide';
 }
 const adminActiver = (code, mdp) => appel('astro_admin_activer', { p_code: code.trim().toUpperCase(), p_secret: mdp });
@@ -372,9 +426,9 @@ const adminActiver = (code, mdp) => appel('astro_admin_activer', { p_code: code.
 // =====================================================================================
 const LANGUES = [['fr', 'Français'], ['en', 'English'], ['ar', 'العربية']];
 const EXTRA = {
-  fr: { install_ios: 'Sur iPhone : touchez Partager ⎋ dans Safari, puis « Sur l\'écran d\'accueil » pour installer l\'application.', install_autre: 'Pour installer : menu ⋮ du navigateur → « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».', copier: 'Copier', copie: 'Copié' },
-  en: { install_ios: 'On iPhone: tap Share ⎋ in Safari, then “Add to Home Screen” to install the app.', install_autre: 'To install: browser menu ⋮ → “Install app” or “Add to Home screen”.', copier: 'Copy', copie: 'Copied' },
-  ar: { install_ios: 'على الآيفون: اضغط مشاركة ⎋ في سفاري، ثم « إضافة إلى الشاشة الرئيسية » لتثبيت التطبيق.', install_autre: 'للتثبيت: قائمة المتصفح ⋮ ← « تثبيت التطبيق » أو « إضافة إلى الشاشة الرئيسية ».', copier: 'نسخ', copie: 'تم النسخ' },
+  fr: { verrou_ios: "Sur iPhone : installez d'abord l'application sur l'écran d'accueil (Partager → Sur l'écran d'accueil), puis ouvrez-la par son icône avant d'envoyer votre code. Dans Safari et dans l'icône, le code n'est pas le même.", install_ios: 'Sur iPhone : touchez Partager ⎋ dans Safari, puis « Sur l\'écran d\'accueil » pour installer l\'application.', install_autre: 'Pour installer : menu ⋮ du navigateur → « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».', copier: 'Copier', copie: 'Copié' },
+  en: { verrou_ios: 'On iPhone: first add the app to your Home Screen (Share → Add to Home Screen), then open it from its icon before sending your code. Safari and the icon show different codes.', install_ios: 'On iPhone: tap Share ⎋ in Safari, then “Add to Home Screen” to install the app.', install_autre: 'To install: browser menu ⋮ → “Install app” or “Add to Home screen”.', copier: 'Copy', copie: 'Copied' },
+  ar: { verrou_ios: 'على الآيفون: ثبّت التطبيق أولاً على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من أيقونته قبل إرسال رمزك. الرمز في سفاري يختلف عن الرمز في الأيقونة.', install_ios: 'على الآيفون: اضغط مشاركة ⎋ في سفاري، ثم « إضافة إلى الشاشة الرئيسية » لتثبيت التطبيق.', install_autre: 'للتثبيت: قائمة المتصفح ⋮ ← « تثبيت التطبيق » أو « إضافة إلى الشاشة الرئيسية ».', copier: 'نسخ', copie: 'تم النسخ' },
 };
 let TXT = {};
 function T(cle, ...args) {
@@ -1000,6 +1054,7 @@ function ecranVerrou(s) {
   return barre(T('verrou_titre')) + `<div style="padding:0 22px;text-align:center">
     <div class="cadenas">🔒</div>
     <div class="corpsL">${esc(T('verrou_texte'))}</div>
+    ${estIOS() && !estInstallee() ? `<div class="installer" style="margin-top:14px">${esc(T('verrou_ios'))}</div>` : ''}
     <div class="carte" style="margin-top:22px"><div class="label">${esc(T('verrou_code'))}</div><div class="code-tel" style="margin-top:6px">${esc(code)}</div>
       <button class="lien" data-a="copier-code">${esc(T('copier'))}</button></div>
     <div style="margin-top:18px"><button class="bouton whatsapp" data-a="whatsapp">💬  ${esc(T('verrou_whatsapp'))}</button></div>
@@ -1217,6 +1272,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('#nom-app')
   const choisie = stock.lire('langue', null);
   const nav = (navigator.language || 'fr').slice(0, 2);
   ETAT.langue = choisie || (LANGUES.some(l => l[0] === nav) ? nav : 'fr');
+  await restaurerSecours();
   ETAT.premium = stock.lire('active', false) === true;
   try {
     [ETAT.D, ETAT.code] = await Promise.all([chargerDonnees(ETAT.langue), codeAppareil().catch(() => '—')]);
