@@ -537,8 +537,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 <!-- ============ المخمس الخالي (5×5 au centre vide, par les 4 éléments) ============ -->
 <section id="mx" hidden>
   <div class="card">
+    <div class="seg"><button type="button" id="mx-occ" class="on">Occidentale</button><button type="button" id="mx-ori">Orientale</button></div>
     <div class="inputs">
-      <label>Nom / phrase (abjad occidental)<input type="text" dir="rtl" id="mx-nom" value="يا الله بارك على المجموع زينة الأسرار"></label>
+      <label>Nom / phrase<input type="text" dir="rtl" id="mx-nom" value="يا الله بارك على المجموع زينة الأسرار"></label>
       <label>Demande (au centre, القطب)<input type="text" dir="rtl" id="mx-demande" placeholder="حاجتك"></label>
     </div>
     <label class="toggle"><input type="checkbox" id="mx-ordre" checked> Afficher l'ordre de remplissage</label>
@@ -1289,19 +1290,26 @@ const MX_SUM=[["ذ","و","ب"],["س","ي","د"],["ه","ع","ت"],["ا","ر","خ"
               ["ن","و","ع"],["ل","ي","ر"],["ض","ب","د"],["ح","ت","خ"],
               ["ز","ع","د"],["ط","ب","ر"],["ق","ت","ي"],["ف","خ","و"]];
 const MX_GRID=[["ا","ب","ج","د","ه"],["و","ز","ح","ط","ي"],["ك","ل","م","ن","ص"],["ع","ف","ض","ق","ر"],["س","ت","ث","خ","ذ"]];
+/* ordre abjad : maghrébin (occidental) ou mashriqi (oriental) ; les éléments tournent feu, terre, air, eau */
+const MX_ABJ={occ:"ابجدهوزحطيكلمنصعفضقرستثخذظغش", ori:"ابجدهوزحطيكلمنسعفصقرشتثخذضظغ"};
+/* en oriental, les maisons 15, 18 et 21 portent س, ص et ش */
+const MX_LAB_ORI={"ص":"س","ض":"ص","س":"ش"};
+let mxsys="occ";
+const mxLab=l=>mxsys==="ori"?(MX_LAB_ORI[l]||l):l;
 const MX_ORDRE={}; ["ب","و","د","ي","ع","ت","ر","خ"].concat(MX_SUM.map(e=>e[0])).forEach((l,i)=>MX_ORDRE[l]=i+1);
 function runMX(){
   const out=document.getElementById("mx-out"), err=document.getElementById("mx-err"); err.textContent="";
   const nom=document.getElementById("mx-nom").value.trim(), dem=document.getElementById("mx-demande").value.trim();
   const ord=document.getElementById("mx-ordre").checked, meth=document.getElementById("mx-meth").checked;
   const E={}; MX_EL.forEach(([e])=>E[e]={l:[],t:0});
-  for(let ch of nom){ ch=MX_NORM[ch]||ch; const el=MX_EL.find(x=>x[1].includes(ch)); if(el){ E[el[0]].l.push(ch); E[el[0]].t+=ABJAD_OCC[ch]; } }
+  const abj=MX_ABJ[mxsys], tb=mxsys==="ori"?ABJAD_ORI:ABJAD_OCC;
+  for(let ch of nom){ ch=MX_NORM[ch]||ch; const k=abj.indexOf(ch); if(k<0) continue; const e=MX_EL[k%4][0]; E[e].l.push(ch); E[e].t+=tb[ch]; }
   const total=MX_EL.reduce((a,[e])=>a+E[e].t,0);
   if(!total){ err.textContent="Entrez un nom ou une phrase en arabe."; out.hidden=true; return; }
   const val={}; let div="";
   MX_EL.forEach(([e])=>{ const T=E[e].t, q=Math.floor(T/4), r=T%4, [gB,pB]=MX_BASE[e];
     val[gB]=3*q+r; val[pB]=q;
-    div+=`<tr><th class="ar">${e}</th><td>${T} ÷ 4 = ${q}${r?` · reste ${r}`:""}<br>3 × ${q}${r?` + ${r}`:""} = <b>${val[gB]}</b> → maison <bdi class="ar">${gB}</bdi><br>${q} → maison <bdi class="ar">${pB}</bdi></td></tr>`; });
+    div+=`<tr><th class="ar">${e}</th><td>${T} ÷ 4 = ${q}${r?` · reste ${r}`:""}<br>3 × ${q}${r?` + ${r}`:""} = <b>${val[gB]}</b> → maison <bdi class="ar">${mxLab(gB)}</bdi><br>${q} → maison <bdi class="ar">${mxLab(pB)}</bdi></td></tr>`; });
   MX_SUM.forEach(([l,a,b])=>val[l]=val[a]+val[b]);
   const g=MX_GRID.map(r=>r.map(l=>l==="م"?null:val[l]));
   let h="";
@@ -1310,20 +1318,22 @@ function runMX(){
       `<tr class="tot"><th>Total</th><td></td><td class="num">${total}</td></tr></table></div>`;
     h+=`<div class="card"><h3>Division par 4 · les 8 maisons</h3><p class="txt">Le reste va toujours dans la grande part.</p><table class="mkt">${div}</table></div>`;
     h+=`<div class="card"><h3>Les autres maisons</h3><div dir="ltr">`+
-      MX_SUM.map(([l,a,b])=>`<div style="font-size:16px;padding:3px 0;border-bottom:1px solid var(--line)"><bdi class="ar" style="color:var(--accent)">${a}</bdi> + <bdi class="ar" style="color:var(--accent)">${b}</bdi> = <bdi class="ar" style="color:var(--accent)">${l}</bdi> &nbsp;:&nbsp; ${val[a]} + ${val[b]} = <b>${val[l]}</b></div>`).join("")+`</div></div>`;
+      MX_SUM.map(([l,a,b])=>`<div style="font-size:16px;padding:3px 0;border-bottom:1px solid var(--line)"><bdi class="ar" style="color:var(--accent)">${mxLab(a)}</bdi> + <bdi class="ar" style="color:var(--accent)">${mxLab(b)}</bdi> = <bdi class="ar" style="color:var(--accent)">${mxLab(l)}</bdi> &nbsp;:&nbsp; ${val[a]} + ${val[b]} = <b>${val[l]}</b></div>`).join("")+`</div></div>`;
   }
   h+=`<div class="card"><h3>Carré final · <bdi class="ar">المخمس الخالي</bdi></h3><div class="grid" dir="rtl" style="grid-template-columns:repeat(5,1fr);font-size:min(4.2vw,20px)">`;
   MX_GRID.forEach(r=>r.forEach(l=>{
     if(l==="م") h+=`<div class="empty"><small class="ar" dir="rtl">${esc(dem||"القطب")}</small></div>`;
-    else h+=`<div>${val[l]}${ord?`<small class="ar">${MX_ORDRE[l]} · ${l}</small>`:""}</div>`;
+    else h+=`<div>${val[l]}${ord?`<small class="ar">${MX_ORDRE[l]} · ${mxLab(l)}</small>`:""}</div>`;
   }));
   h+=`</div>`+renderVerdict(g,total,{sansDoublons:true});
   h+=`<p class="txt">Placer la demande au centre (<bdi class="ar">القطب</bdi>) et réciter le nom ${total} fois, pendant 25 jours, ou 5 jours, ou moins si c'est urgent ; puis la salât sur le Prophète ﷺ.</p>`;
-  lastText.mx=`المخمس الخالي — ${nom}\nSomme = ${total}\n\n`+g.map(r=>r.map(x=>x===null?(dem||"·"):x).join("  ")).join("\n");
+  lastText.mx=`المخمس الخالي (${mxsys==="ori"?"oriental":"occidental"}) — ${nom}\nSomme = ${total}\n\n`+g.map(r=>r.map(x=>x===null?(dem||"·"):x).join("  ")).join("\n");
   h+=actions("mx")+`</div>`;
   out.innerHTML=h; out.hidden=false;
 }
 document.getElementById("mx-go").addEventListener("click",runMX);
+document.getElementById("mx-occ").addEventListener("click",()=>{mxsys="occ";document.getElementById("mx-occ").classList.add("on");document.getElementById("mx-ori").classList.remove("on");runMX();});
+document.getElementById("mx-ori").addEventListener("click",()=>{mxsys="ori";document.getElementById("mx-ori").classList.add("on");document.getElementById("mx-occ").classList.remove("on");runMX();});
 document.querySelectorAll("#mx input").forEach(e=>e.addEventListener(e.type==="checkbox"?"change":"input",runMX));
 runMX();
 
