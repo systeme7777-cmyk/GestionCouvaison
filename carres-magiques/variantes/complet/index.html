@@ -542,6 +542,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
       <label>Nom / phrase<input type="text" dir="rtl" id="mx-nom" value="يا الله بارك على المجموع زينة الأسرار"></label>
       <label>Demande (au centre, القطب)<input type="text" dir="rtl" id="mx-demande" placeholder="حاجتك"></label>
     </div>
+    <label class="toggle"><input type="checkbox" id="mx-ta"> <span>Compter <bdi class="ar">ة</bdi> = 400, comme <bdi class="ar">ت</bdi> · décoché : 5, comme <bdi class="ar">ه</bdi></span></label>
     <label class="toggle"><input type="checkbox" id="mx-ordre" checked> Afficher l'ordre de remplissage</label>
     <label class="toggle"><input type="checkbox" id="mx-meth" checked> Afficher la méthode de travail</label>
     <div class="err" id="mx-err"></div>
@@ -589,7 +590,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
     <div class="inputs">
       <label>Phrase en arabe<input type="text" dir="rtl" id="el-txt" value="بسم الله الرحمن الرحيم"></label>
     </div>
-    <label class="toggle"><input type="checkbox" id="el-ta" checked> <span>Compter <bdi class="ar">ة</bdi> = 400, comme <bdi class="ar">ت</bdi> · décoché : 5, comme <bdi class="ar">ه</bdi></span></label>
+    <label class="toggle"><input type="checkbox" id="el-ta"> <span>Compter <bdi class="ar">ة</bdi> = 400, comme <bdi class="ar">ت</bdi> · décoché : 5, comme <bdi class="ar">ه</bdi></span></label>
     <div class="err" id="el-err"></div>
   </div>
   <div id="el-out" hidden></div>
@@ -1291,11 +1292,11 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 
 /* ---------- المخمس الخالي (cahier, p. 197-201) ----------
    Lettres réparties par élément selon l'ordre abjad maghrébin :
-   نار ا ه ط م ف س ذ · تراب ب و ي ن ض ت ظ · هواء ج ز ك ص ق ث غ · ماء د ح ل ع ر خ ش  (ة = ت, ى/ئ = ي, ؤ = و, أ/إ/آ/ء = ا).
+   نار ا ه ط م ف س ذ · تراب ب و ي ن ض ت ظ · هواء ج ز ك ص ق ث غ · ماء د ح ل ع ر خ ش  (ة = ه = 5, ت = 400, ى/ئ = ي, ؤ = و, أ/إ/آ/ء = ا).
    Chaque total ÷ 4 : grande part (3 parts + reste) et petite part (1 part) dans 8 maisons,
    les 16 autres maisons = sommes de deux maisons ; centre (م) vide. Somme de chaque ligne = total. */
 const MX_EL=[["نار","اهطمفسذ"],["تراب","بوينضتظ"],["هواء","جزكصقثغ"],["ماء","دحلعرخش"]];
-const MX_NORM={"ة":"ت","ى":"ي","ئ":"ي","ؤ":"و","أ":"ا","إ":"ا","آ":"ا","ء":"ا","ٱ":"ا"};
+const MX_NORM={"ى":"ي","ئ":"ي","ؤ":"و","أ":"ا","إ":"ا","آ":"ا","ء":"ا","ٱ":"ا"};
 const MX_BASE={"نار":["ب","و"],"تراب":["د","ي"],"هواء":["ع","ت"],"ماء":["ر","خ"]};
 /* équations du cahier (colonnes 1 à 4) */
 const MX_SUM=[["ذ","و","ب"],["س","ي","د"],["ه","ع","ت"],["ا","ر","خ"],
@@ -1316,7 +1317,8 @@ function runMX(){
   const ord=document.getElementById("mx-ordre").checked, meth=document.getElementById("mx-meth").checked;
   const E={}; MX_EL.forEach(([e])=>E[e]={l:[],t:0});
   const abj=MX_ABJ[mxsys], tb=mxsys==="ori"?ABJAD_ORI:ABJAD_OCC;
-  for(let ch of nom){ ch=MX_NORM[ch]||ch; const k=abj.indexOf(ch); if(k<0) continue; const e=MX_EL[k%4][0]; E[e].l.push(ch); E[e].t+=tb[ch]; }
+  const ta=document.getElementById("mx-ta").checked;
+  for(let ch of nom){ ch=ch==="ة"?(ta?"ت":"ه"):(MX_NORM[ch]||ch); const k=abj.indexOf(ch); if(k<0) continue; const e=MX_EL[k%4][0]; E[e].l.push(ch); E[e].t+=tb[ch]; }
   const total=MX_EL.reduce((a,[e])=>a+E[e].t,0);
   if(!total){ err.textContent="Entrez un nom ou une phrase en arabe."; out.hidden=true; return; }
   const val={}; let div="";
