@@ -10,8 +10,8 @@ android {
         applicationId = "com.carresmagiques.app"
         minSdk = 21
         targetSdk = 34
-        versionCode = 39
-        versionName = "5.4.0"
+        versionCode = 40
+        versionName = "5.4.1"
     }
     buildTypes {
         release { isMinifyEnabled = false }

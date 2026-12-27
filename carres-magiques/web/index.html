@@ -548,6 +548,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 </section>
 </main>
 
+<script>
+/* Lettres tapées par certains claviers (persan, ourdou) ramenées aux lettres arabes :
+   ی ې ۍ ے → ي ; ک ڪ → ك ; ہ ھ ە → ه ; ۀ → ه ; hamza combinante → ء (ou أ إ ؤ ئ). Le ي et le ى valent 10, ء vaut 1. */
+window.normAr=function(s){
+  return String(s)
+    .replace(/[یېۍێے]/g,"ي").replace(/[کڪ]/g,"ك").replace(/[ہھەۀ]/g,"ه")
+    .replace(/ا\u0654/g,"أ").replace(/ا\u0655/g,"إ").replace(/و\u0654/g,"ؤ").replace(/[يى]\u0654/g,"ئ")
+    .replace(/[\u0654\u0655\u0674]/g,"ء");
+};
+document.addEventListener("input",e=>{ const t=e.target;
+  if(!t||!(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&t.type==="text"))) return;
+  const v=normAr(t.value); if(v!==t.value){ const p=t.selectionStart, d=t.value.length-v.length; t.value=v; try{t.setSelectionRange(p-d,p-d);}catch(_){} } },true);
+</script>
 <script src="activation.js"></script>
 <script>
 "use strict";
